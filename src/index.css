@@ -1,0 +1,28 @@
+@import "tailwindcss";
+@import "@fontsource/archivo-black/latin-400.css";
+@import "@fontsource-variable/inter/index.css";
+
+/* Marca: verde, amarelo e branco (fachada do posto). */
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Archivo Black", "Inter Variable", ui-sans-serif, sans-serif;
+
+  --color-brand-green-50: #ecfaf1;
+  --color-brand-green-100: #d1f2de;
+  --color-brand-green-600: #00873e;
+  --color-brand-green-700: #006b31;
+  --color-brand-green-800: #005427;
+  --color-brand-green-900: #003d1c;
+
+  --color-brand-yellow-300: #ffe14d;
+  --color-brand-yellow-400: #ffd400;
+  --color-brand-yellow-500: #f2c200;
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  @apply bg-white font-sans text-neutral-900 antialiased;
+}
