@@ -16,6 +16,10 @@ TypeScript fica em ~6.0 enquanto o typescript-eslint não aceitar o TypeScript 7
 - Sem analytics com cookies.
 - Segredos só nas variáveis de ambiente do Netlify e no .env local, nunca no repositório.
 - Manter public/_redirects com a linha: /* /index.html 200
+- Admin só acessa dados com MFA (sessão aal2): private.is_admin() exige aal2. Não afrouxar.
+- Texto da caixa de aceite: mudou CONSENT_TEXT? Crie nova versão (CONSENT_TEXT_VERSION) e insira em consent_texts numa migração nova; nunca edite uma versão já usada.
+- Foto de frentista só com termo de uso de imagem (attendants.image_consent_at).
+- Cabeçalhos de segurança/CSP ficam no netlify.toml; novo domínio externo precisa entrar na CSP.
 
 ## Marca
 Verde, amarelo e branco (referência à bandeira). Títulos em tipografia robusta. Os dados do posto vêm da tabela settings, não do código.

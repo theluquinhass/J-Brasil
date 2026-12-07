@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
-import { settings } from '../data/settings'
 import { describeStatus, getOpenStatus, localTime } from '../lib/openStatus'
+import { useStationSettings } from '../lib/settings-context'
 
 /** Aviso de aberto/fechado agora, atualizado a cada minuto. Some se não houver horário cadastrado. */
 export default function OpenBadge() {
+  const settings = useStationSettings()
   const [now, setNow] = useState(() => new Date())
   useEffect(() => {
     const id = setInterval(() => setNow(new Date()), 60_000)

@@ -2,10 +2,11 @@ import { Link } from 'react-router'
 import { CheckIcon, FuelIcon, MapPinIcon, StarIcon, WhatsAppIcon } from '../components/Icons'
 import { Wordmark } from '../components/Layout'
 import OpenBadge from '../components/OpenBadge'
-import { directionsUrl, formatAddress, settings, whatsappUrl } from '../data/settings'
+import { directionsUrl, whatsappUrl } from '../data/settings'
+import { useStationSettings } from '../lib/settings-context'
 
 export default function Home() {
-  const { address, whatsappNumber, fuels, services } = settings
+  const { address, addressText, whatsappNumber, fuels, services } = useStationSettings()
 
   return (
     <main>
@@ -33,7 +34,7 @@ export default function Home() {
       {/* Ações principais */}
       <section className="mx-auto -mt-5 grid max-w-3xl gap-3 px-4 sm:grid-cols-2">
         <a
-          href={directionsUrl(address)}
+          href={directionsUrl(addressText)}
           target="_blank"
           rel="noopener noreferrer"
           className="relative flex items-center justify-center gap-2 rounded-xl bg-white px-5 py-4 font-semibold text-brand-green-800 shadow-lg ring-1 ring-black/5 hover:bg-brand-green-50"
@@ -102,9 +103,9 @@ export default function Home() {
       {/* Endereço */}
       <section className="mx-auto my-10 max-w-3xl px-4">
         <h2 className="font-display text-xl uppercase text-brand-green-800">Endereço</h2>
-        <address className="mt-3 not-italic text-neutral-700">{formatAddress(address)}</address>
+        <address className="mt-3 not-italic text-neutral-700">{addressText}</address>
         <a
-          href={directionsUrl(address)}
+          href={directionsUrl(addressText)}
           target="_blank"
           rel="noopener noreferrer"
           className="mt-3 inline-flex items-center gap-1.5 font-semibold text-brand-green-700 underline underline-offset-4"

@@ -1,4 +1,5 @@
-// Dados do posto usados pelo site enquanto a tabela `settings` do Supabase não existe (Fase 2).
+// Valores padrão do posto. Desde a Fase 4 o site lê a tabela `settings` (editada no painel);
+// estes valores valem enquanto ela carrega ou se o Supabase estiver fora do ar.
 // O formato espelha as colunas da tabela: station_name, address, opening_hours, whatsapp_number,
 // fuels e services. Tudo aqui precisa ser confirmado pelo dono (ver "Decisões em aberto" no PLANO.md).
 
@@ -33,6 +34,8 @@ export type StationSettings = {
   whatsappNumber: string | null
   fuels: string[]
   services: string[]
+  /** E-mail do canal de privacidade (LGPD). `null` = ainda não informado. */
+  privacyEmail: string | null
 }
 
 export const settings: StationSettings = {
@@ -56,15 +59,16 @@ export const settings: StationSettings = {
   fuels: ['Gasolina', 'Diesel S500', 'Diesel S10'],
   // Fonte: atividades do CNPJ. Confirmar o que existe de fato.
   services: ['Loja de conveniência', 'Lubrificantes', 'Pneus'],
+  // PENDENTE: e-mail do canal de privacidade.
+  privacyEmail: null,
 }
 
 export function formatAddress(a: StationSettings['address']): string {
   return `${a.street}, ${a.district}, ${a.city}/${a.state}, CEP ${a.postalCode}`
 }
 
-export function directionsUrl(a: StationSettings['address']): string {
-  const destination = `${a.street}, ${a.district}, ${a.city} - ${a.state}, ${a.postalCode}`
-  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destination)}`
+export function directionsUrl(address: string): string {
+  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(address)}`
 }
 
 export function whatsappUrl(number: string, text?: string): string {

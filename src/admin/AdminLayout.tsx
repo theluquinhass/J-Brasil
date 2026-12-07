@@ -2,6 +2,7 @@ import { Navigate, NavLink, Outlet, useLocation } from 'react-router'
 import { Wordmark } from '../components/Layout'
 import { supabase } from '../lib/supabase'
 import { useAdminAuth } from './auth-context'
+import MfaPage from './MfaPage'
 
 function Centered({ children }: { children: React.ReactNode }) {
   return <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-4 px-4 text-center">{children}</main>
@@ -30,6 +31,9 @@ export default function AdminLayout() {
   if (auth.status === 'signed-out') {
     return <Navigate to="/admin/login" replace state={{ from: location.pathname }} />
   }
+  if (auth.status === 'mfa-required') {
+    return <MfaPage mode={auth.mode} />
+  }
   if (auth.status === 'not-admin') {
     return (
       <Centered>
@@ -47,30 +51,38 @@ export default function AdminLayout() {
   }
 
   const navClass = ({ isActive }: { isActive: boolean }) =>
-    `rounded-lg px-3 py-2 text-sm font-semibold ${isActive ? 'bg-white text-brand-green-800' : 'text-brand-green-50 hover:bg-white/10'}`
+    `shrink-0 rounded-lg px-3 py-2 text-sm font-semibold ${isActive ? 'bg-white text-brand-green-800' : 'text-brand-green-50 hover:bg-white/10'}`
+  const links = [
+    ['/admin/resumo', 'Resumo'],
+    ['/admin/feedbacks', 'Feedbacks'],
+    ['/admin/contatos', 'Contatos'],
+    ['/admin/frentistas', 'Frentistas'],
+    ['/admin/configuracoes', 'Configurações'],
+  ] as const
 
   return (
     <div className="min-h-dvh bg-neutral-50">
       <header className="bg-brand-green-800 text-white">
-        <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-2 px-4 py-3">
+        <div className="mx-auto flex max-w-4xl items-center justify-between gap-2 px-4 pt-3">
           <div className="flex items-baseline gap-2">
             <Wordmark className="text-lg" />
             <span className="text-sm text-brand-green-100">Painel</span>
           </div>
-          <div className="flex items-center gap-1">
-            {/* Resumo, Feedbacks, Contatos e Configurações entram na Fase 4. */}
-            <NavLink to="/admin/frentistas" className={navClass}>
-              Frentistas
-            </NavLink>
-            <button
-              type="button"
-              onClick={() => supabase?.auth.signOut()}
-              className="rounded-lg px-3 py-2 text-sm font-semibold text-brand-green-50 hover:bg-white/10"
-            >
-              Sair
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => supabase?.auth.signOut()}
+            className="rounded-lg px-3 py-2 text-sm font-semibold text-brand-green-50 hover:bg-white/10"
+          >
+            Sair
+          </button>
         </div>
+        <nav className="mx-auto flex max-w-4xl gap-1 overflow-x-auto px-4 py-2 [scrollbar-width:none]" aria-label="Painel">
+          {links.map(([to, label]) => (
+            <NavLink key={to} to={to} className={navClass}>
+              {label}
+            </NavLink>
+          ))}
+        </nav>
       </header>
       <Outlet />
     </div>

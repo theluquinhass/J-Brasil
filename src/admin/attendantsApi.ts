@@ -29,7 +29,7 @@ export async function createAttendant(displayName: string): Promise<AttendantRow
 
 export async function updateAttendant(
   id: string,
-  patch: { display_name?: string; active?: boolean; photo_path?: string | null },
+  patch: { display_name?: string; active?: boolean; photo_path?: string | null; image_consent_at?: string | null },
 ): Promise<AttendantRow> {
   const { data, error } = await client().from('attendants').update(patch).eq('id', id).select().single()
   if (error) throw new Error('Não foi possível salvar a alteração.')
@@ -42,7 +42,10 @@ async function removeStoredPhoto(path: string | null) {
   await client().storage.from(ATTENDANT_PHOTOS_BUCKET).remove([path])
 }
 
-/** Converte para 400×400, envia com nome novo (evita cache antigo) e apaga a foto anterior. */
+/**
+ * Converte para 400×400, envia com nome novo (evita cache antigo) e apaga a foto anterior.
+ * Só chame depois de o admin confirmar o termo de uso de imagem assinado: a data fica registrada.
+ */
 export async function setAttendantPhoto(attendant: AttendantRow, file: File): Promise<AttendantRow> {
   const photo = await toSquarePhoto(file)
   const path = `${attendant.id}/${Date.now()}.${photo.ext}`
@@ -50,7 +53,10 @@ export async function setAttendantPhoto(attendant: AttendantRow, file: File): Pr
     .storage.from(ATTENDANT_PHOTOS_BUCKET)
     .upload(path, photo.blob, { contentType: photo.contentType, cacheControl: '31536000', upsert: false })
   if (error) throw new Error('Não foi possível enviar a foto.')
-  const updated = await updateAttendant(attendant.id, { photo_path: path })
+  const updated = await updateAttendant(attendant.id, {
+    photo_path: path,
+    image_consent_at: attendant.image_consent_at ?? new Date().toISOString(),
+  })
   await removeStoredPhoto(attendant.photo_path)
   return updated
 }

@@ -23,6 +23,7 @@ function errorMessage(e: unknown) {
 function NewAttendantForm({ onCreated }: { onCreated: (a: AttendantRow) => void }) {
   const [name, setName] = useState('')
   const [file, setFile] = useState<File | null>(null)
+  const [termSigned, setTermSigned] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
@@ -43,6 +44,7 @@ function NewAttendantForm({ onCreated }: { onCreated: (a: AttendantRow) => void 
       onCreated(created)
       setName('')
       setFile(null)
+      setTermSigned(false)
       if (fileRef.current) fileRef.current.value = ''
     } catch (err) {
       setError(errorMessage(err))
@@ -75,16 +77,29 @@ function NewAttendantForm({ onCreated }: { onCreated: (a: AttendantRow) => void 
           onChange={(e) => setFile(e.target.files?.[0] ?? null)}
           className="mt-1 block w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-brand-green-100 file:px-3 file:py-2 file:font-semibold file:text-brand-green-800"
         />
-        <span className="mt-1 block text-xs text-neutral-500">
-          Só publique a foto com o termo de uso de imagem assinado. Ela é cortada em quadrado 400×400.
-        </span>
+        <span className="mt-1 block text-xs text-neutral-500">Ela é cortada em quadrado 400×400.</span>
       </label>
+      {file && (
+        <label className="flex gap-2 rounded-lg bg-brand-yellow-300/60 p-3 text-sm">
+          <input
+            type="checkbox"
+            required
+            checked={termSigned}
+            onChange={(e) => setTermSigned(e.target.checked)}
+            className="mt-0.5 size-5 shrink-0 accent-brand-green-700"
+          />
+          <span>
+            O frentista assinou o <strong>termo de uso de imagem</strong> (modelo em docs/termo-uso-imagem.md) e o posto
+            guarda a via assinada.
+          </span>
+        </label>
+      )}
       {error && (
         <p role="alert" className="text-sm font-semibold text-red-700">
           {error}
         </p>
       )}
-      <button type="submit" disabled={busy || !name.trim()} className={`${btnPrimary} w-full py-3 sm:w-auto`}>
+      <button type="submit" disabled={busy || !name.trim() || (file !== null && !termSigned)} className={`${btnPrimary} w-full py-3 sm:w-auto`}>
         {busy ? 'Salvando…' : 'Cadastrar'}
       </button>
     </form>
@@ -153,6 +168,11 @@ function AttendantCard({
           <p className={`mt-1 text-sm font-semibold ${attendant.active ? 'text-brand-green-700' : 'text-neutral-500'}`}>
             {attendant.active ? 'Ativo — aparece para o cliente' : 'Inativo — escondido do cliente'}
           </p>
+          {attendant.image_consent_at && (
+            <p className="text-xs text-neutral-500">
+              Termo de imagem confirmado em {new Date(attendant.image_consent_at).toLocaleDateString('pt-BR')}
+            </p>
+          )}
         </div>
       </div>
 
@@ -174,7 +194,21 @@ function AttendantCard({
             Cancelar
           </button>
         )}
-        <button type="button" className={btnGhost} disabled={busy} onClick={() => fileRef.current?.click()}>
+        <button
+          type="button"
+          className={btnGhost}
+          disabled={busy}
+          onClick={() => {
+            if (
+              !attendant.image_consent_at &&
+              !window.confirm(
+                `${attendant.display_name} assinou o termo de uso de imagem? Só publique a foto com a via assinada guardada no posto.`,
+              )
+            )
+              return
+            fileRef.current?.click()
+          }}
+        >
           {attendant.photo_path ? 'Trocar foto' : 'Adicionar foto'}
         </button>
         <input

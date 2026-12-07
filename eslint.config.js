@@ -18,7 +18,7 @@ export default defineConfig([
     languageOptions: { globals: globals.browser },
   },
   {
-    files: ['netlify/functions/**/*.ts', '*.config.{ts,js}'],
+    files: ['netlify/**/*.ts', 'build/**/*.ts', 'scripts/**/*.mjs', '*.config.{ts,js}'],
     extends: [js.configs.recommended, tseslint.configs.recommended],
     languageOptions: { globals: globals.node },
   },

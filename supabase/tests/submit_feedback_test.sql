@@ -28,7 +28,7 @@ returns jsonb language plpgsql as $$
 declare r jsonb;
 begin
   set local role service_role;
-  r := public.submit_feedback(nm, phone, consent, case when consent then 'v1' end, attendant, 5::smallint, '  bom  ', ip);
+  r := public.submit_feedback(nm, phone, consent, case when consent then '2026-12-07' end, attendant, 5::smallint, '  bom  ', ip);
   reset role;
   return r;
 end $$;
@@ -61,12 +61,12 @@ select pg_temp.send('+5584911110000', true, '30000000-0000-0000-0000-00000000000
 select pg_temp.expect('mesmo telefone não duplica o cliente', (select count(*) from public.customers where phone_e164 = '+5584911110000') = 1);
 select pg_temp.expect('nome é atualizado', (select name from public.customers where phone_e164 = '+5584911110000') = 'Maria Silva');
 select pg_temp.expect('aceite grava data e versão', (
-  select marketing_consent and consent_at is not null and consent_text_version = 'v1'
+  select marketing_consent and consent_at is not null and consent_text_version = '2026-12-07'
   from public.customers where phone_e164 = '+5584911110000'));
 
 select pg_temp.send('+5584911110000', false, '30000000-0000-0000-0000-000000000001', 'ipD');
 select pg_temp.expect('desmarcar depois não apaga o aceite', (
-  select marketing_consent and consent_text_version = 'v1' from public.customers where phone_e164 = '+5584911110000'));
+  select marketing_consent and consent_text_version = '2026-12-07' from public.customers where phone_e164 = '+5584911110000'));
 
 -- ---------------- limite por telefone (3 em 24h)
 select pg_temp.expect('4º envio do mesmo telefone é barrado',
@@ -90,5 +90,40 @@ update public.feedbacks set created_at = now() - interval '25 hours';
 select pg_temp.send('+5584911110000', true, '30000000-0000-0000-0000-000000000001', 'ipF');
 select pg_temp.expect('novo aceite após sair reativa e volta para a fila de exportação', (
   select opted_out_at is null and exported_at is null and marketing_consent from public.customers where phone_e164 = '+5584911110000'));
+
+-- ---------------- submit_privacy_request
+create function pg_temp.ask(phone text, ip text) returns jsonb language plpgsql as $$
+declare r jsonb;
+begin
+  set local role service_role;
+  r := public.submit_privacy_request('Maria', phone, 'delete', '  apaguem meus dados  ', ip);
+  reset role;
+  return r;
+end $$;
+grant execute on function pg_temp.ask(text, text) to service_role;
+
+begin;
+set local role anon;
+select pg_temp.expect('anon não executa submit_privacy_request', pg_temp.denied(
+  $q$select public.submit_privacy_request('X', '+5584999990000', 'delete', null, null)$q$));
+rollback;
+
+select pg_temp.expect('pedido válido grava',
+  pg_temp.ask('+5584933330000', 'ipP') = '{"ok": true}');
+select pg_temp.expect('pedido para telefone que não é cliente também grava (não revela cadastro)',
+  pg_temp.ask('+5584933339999', 'ipQ') = '{"ok": true}');
+select pg_temp.expect('mensagem do pedido é aparada',
+  (select message from public.privacy_requests where phone_e164 = '+5584933330000') = 'apaguem meus dados');
+select pg_temp.ask('+5584933330000', 'ipR');
+select pg_temp.ask('+5584933330000', 'ipS');
+select pg_temp.expect('4º pedido do mesmo telefone em 24h é barrado',
+  pg_temp.ask('+5584933330000', 'ipT') ->> 'error' = 'rate_limited_phone');
+select pg_temp.ask('+5584944440001', 'ipU');
+select pg_temp.ask('+5584944440002', 'ipU');
+select pg_temp.ask('+5584944440003', 'ipU');
+select pg_temp.ask('+5584944440004', 'ipU');
+select pg_temp.ask('+5584944440005', 'ipU');
+select pg_temp.expect('6º pedido do mesmo IP em 24h é barrado',
+  pg_temp.ask('+5584944440006', 'ipU') ->> 'error' = 'rate_limited_ip');
 
 \echo 'TODOS OS TESTES DE submit_feedback PASSARAM'

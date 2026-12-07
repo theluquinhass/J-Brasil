@@ -12,7 +12,7 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
-  if (auth.status === 'admin' || auth.status === 'not-admin') {
+  if (auth.status === 'admin' || auth.status === 'not-admin' || auth.status === 'mfa-required') {
     const from = (location.state as { from?: string } | null)?.from
     return <Navigate to={from?.startsWith('/admin') ? from : '/admin'} replace />
   }

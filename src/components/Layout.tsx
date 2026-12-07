@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { Link, Outlet, useLocation } from 'react-router'
-import { formatAddress, settings } from '../data/settings'
+import { useStationSettings } from '../lib/settings-context'
 
 export function Wordmark({ className = '' }: { className?: string }) {
   return (
@@ -12,6 +12,7 @@ export function Wordmark({ className = '' }: { className?: string }) {
 
 export default function Layout() {
   const { pathname } = useLocation()
+  const settings = useStationSettings()
   // Cada página nova abre no topo.
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -40,7 +41,7 @@ export default function Layout() {
       <footer className="border-t-4 border-brand-yellow-400 bg-brand-green-900 text-sm text-brand-green-100">
         <div className="mx-auto max-w-3xl space-y-2 px-4 py-6">
           <p className="font-semibold text-white">Auto {settings.stationName}</p>
-          <p>{formatAddress(settings.address)}</p>
+          <p>{settings.addressText}</p>
           <p>CNPJ {settings.cnpj}</p>
           <p>
             <Link to="/privacidade" className="underline underline-offset-2 hover:text-white">

@@ -1,8 +1,13 @@
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
+import siteUrlPlugin from './build/siteUrlPlugin.ts'
 
 // https://vite.dev/config/
-export default defineConfig({
-  plugins: [react(), tailwindcss()],
+export default defineConfig(({ mode }) => {
+  // SITE_URL: domínio final (ex.: https://www.seudominio.com.br), definido no Netlify.
+  const env = loadEnv(mode, process.cwd(), '')
+  return {
+    plugins: [react(), tailwindcss(), siteUrlPlugin(env.SITE_URL ?? process.env.SITE_URL)],
+  }
 })

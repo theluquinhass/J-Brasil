@@ -22,15 +22,8 @@ export function normalizeBrMobile(input: string): string | null {
   return phone.number
 }
 
-/** Máscara de digitação: (84) 91234-5678. */
-export function formatBrPhoneInput(raw: string): string {
-  let d = raw.replace(/\D/g, '')
-  if (d.length > 11 && d.startsWith('55')) d = d.slice(2)
-  d = d.slice(0, 11)
-  if (d.length <= 2) return d.length ? `(${d}` : ''
-  if (d.length <= 7) return `(${d.slice(0, 2)}) ${d.slice(2)}`
-  return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`
-}
+// Máscara sem dependências, em módulo próprio para não levar Zod à página inicial.
+export { formatBrPhoneInput } from './phone'
 
 export const feedbackRequestSchema = z.object({
   name: z.string().trim().min(2, 'Informe seu nome.').max(NAME_MAX, 'Nome muito longo.'),
