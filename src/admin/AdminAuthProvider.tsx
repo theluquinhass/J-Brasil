@@ -3,12 +3,9 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { supabase } from '../lib/supabase'
 import { AdminAuthContext, type AdminAuthState } from './auth-context'
 
-type Check = { token: string; isAdmin: boolean; aal: 'aal1' | 'aal2'; hasFactor: boolean }
+type Check = { token: string; isAdmin: boolean }
 
-/**
- * Acompanha a sessão do Supabase Auth, confere se o usuário está em `admins` e se já passou
- * pelo segundo fator (MFA). O banco só libera dados para sessões aal2 (ver private.is_admin()).
- */
+/** Acompanha a sessão do Supabase Auth e confere se o usuário está na tabela `admins`. */
 export default function AdminAuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null | undefined>(undefined)
   const [check, setCheck] = useState<Check | null>(null)
@@ -27,18 +24,14 @@ export default function AdminAuthProvider({ children }: { children: ReactNode })
     const client = supabase
     if (!client || !token || !userId) return
     let cancelled = false
-    Promise.all([
-      client.from('admins').select('user_id').eq('user_id', userId).maybeSingle(),
-      client.auth.mfa.getAuthenticatorAssuranceLevel(),
-    ]).then(([admin, aal]) => {
-      if (cancelled) return
-      setCheck({
-        token,
-        isAdmin: !admin.error && admin.data !== null,
-        aal: aal.data?.currentLevel === 'aal2' ? 'aal2' : 'aal1',
-        hasFactor: aal.data?.nextLevel === 'aal2',
+    client
+      .from('admins')
+      .select('user_id')
+      .eq('user_id', userId)
+      .maybeSingle()
+      .then(({ data, error }) => {
+        if (!cancelled) setCheck({ token, isAdmin: !error && data !== null })
       })
-    })
     return () => {
       cancelled = true
     }
@@ -49,9 +42,7 @@ export default function AdminAuthProvider({ children }: { children: ReactNode })
   else if (session === undefined) state = { status: 'loading' }
   else if (session === null) state = { status: 'signed-out' }
   else if (check?.token !== session.access_token) state = { status: 'loading' }
-  else if (!check.isAdmin) state = { status: 'not-admin', session }
-  else if (check.aal !== 'aal2') state = { status: 'mfa-required', session, mode: check.hasFactor ? 'verify' : 'enroll' }
-  else state = { status: 'admin', session }
+  else state = check.isAdmin ? { status: 'admin', session } : { status: 'not-admin', session }
 
   return <AdminAuthContext.Provider value={state}>{children}</AdminAuthContext.Provider>
 }

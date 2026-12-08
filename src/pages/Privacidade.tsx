@@ -60,8 +60,7 @@ export default function Privacidade() {
               <strong>Se você aceitar receber novidades:</strong> a data do aceite e a versão exata do texto aceito.
             </li>
             <li>
-              <strong>Para evitar abuso:</strong> um código derivado do endereço IP (o IP em si não é guardado) e a
-              verificação anti-robô da Cloudflare (Turnstile).
+              <strong>Para evitar abuso:</strong> um código derivado do endereço IP (o IP em si não é guardado).
             </li>
             <li>
               <strong>Em pedidos sobre seus dados:</strong> nome, celular, tipo de pedido e mensagem.
@@ -82,7 +81,7 @@ export default function Privacidade() {
               opcional: a avaliação vale com ou sem o aceite, e você pode sair a qualquer momento.
             </li>
             <li>
-              <strong>Proteger o formulário contra robôs e envios em massa</strong> — legítimo interesse (art. 7º, IX).
+              <strong>Proteger o formulário contra envios em massa</strong> — legítimo interesse (art. 7º, IX).
             </li>
             <li>
               <strong>Atender seus pedidos sobre dados</strong> — cumprimento de obrigação legal (art. 7º, II).
@@ -95,8 +94,7 @@ export default function Privacidade() {
           <p>Não vendemos nem cedemos seus dados. Usamos fornecedores que tratam os dados em nosso nome:</p>
           <ul>
             <li>Supabase — banco de dados, com servidores em São Paulo;</li>
-            <li>Netlify — hospedagem do site e processamento dos formulários;</li>
-            <li>Cloudflare — verificação anti-robô (Turnstile).</li>
+            <li>Netlify — hospedagem do site e processamento dos formulários.</li>
           </ul>
           <p>
             Parte desse processamento pode ocorrer fora do Brasil, com as garantias contratuais previstas no art. 33 da
@@ -133,10 +131,9 @@ export default function Privacidade() {
         <section>
           <h2>8. Segurança e cookies</h2>
           <p>
-            O site usa conexão segura (HTTPS), o acesso ao painel exige senha e verificação em duas etapas, e cada
+            O site usa conexão segura (HTTPS), o acesso ao painel exige login e senha, e cada
             pessoa da administração só vê o necessário. O site não usa cookies de publicidade nem ferramentas de
-            rastreamento. A verificação anti-robô da Cloudflare lê dados técnicos do navegador apenas para confirmar que
-            o envio é feito por uma pessoa.
+            rastreamento.
           </p>
         </section>
 

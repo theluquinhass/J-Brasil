@@ -13,7 +13,6 @@ export type SubmitResult =
   | { ok: false; error: 'attendant_unavailable' | 'rate_limited_phone' | 'rate_limited_ip' }
 
 export type FeedbackDeps = {
-  verifyTurnstile: (token: string, ip: string | null) => Promise<boolean>
   submit: (input: {
     feedback: ValidFeedback
     consentVersion: string
@@ -44,26 +43,8 @@ export function createIpHasher(salt: string) {
   return (ip: string) => createHmac('sha256', salt).update(ip).digest('hex')
 }
 
-export async function verifyTurnstileWithCloudflare(
-  secret: string,
-  token: string,
-  ip: string | null,
-  fetchImpl: typeof fetch = fetch,
-): Promise<boolean> {
-  const body = new URLSearchParams({ secret, response: token })
-  if (ip) body.set('remoteip', ip)
-  const res = await fetchImpl('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
-    method: 'POST',
-    body,
-    signal: AbortSignal.timeout(5000),
-  })
-  if (!res.ok) return false
-  const data = (await res.json()) as { success?: boolean }
-  return data.success === true
-}
-
 /**
- * Recebe o POST do formulário: valida, confere o Turnstile, aplica limites e grava.
+ * Recebe o POST do formulário: valida, aplica os limites por telefone e por IP e grava.
  * As dependências entram por parâmetro para dar para testar sem rede nem banco.
  */
 export function createFeedbackHandler(deps: FeedbackDeps) {
@@ -95,9 +76,6 @@ export function createFeedbackHandler(deps: FeedbackDeps) {
     }
 
     try {
-      const human = await deps.verifyTurnstile(parsed.data.turnstileToken, ip)
-      if (!human) return fail(403, 'captcha')
-
       const result = await deps.submit({
         feedback: parsed.data,
         consentVersion: CONSENT_TEXT_VERSION,

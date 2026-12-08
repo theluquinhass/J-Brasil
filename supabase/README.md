@@ -18,7 +18,10 @@ No **SQL Editor**, rode os arquivos de `migrations/` em ordem (pelo nome):
 1. `20261207120000_init.sql`: tabelas, RLS e linha inicial de `settings`
 2. `20261207120100_storage_attendant_photos.sql`: bucket `attendant-photos` e policies
 3. `20261207130000_submit_feedback.sql`: gravação do feedback (só via Netlify Function)
-4. `20261207140000_lgpd_security.sql`: MFA obrigatório para o admin, textos de aceite versionados, termo de imagem, e-mail de privacidade e pedidos do titular
+4. `20261207140000_lgpd_security.sql`: textos de aceite versionados, termo de imagem, e-mail de privacidade e pedidos do titular
+5. `20261207150000_settings_phones.sql`: telefones do posto em `settings.phones` (editáveis no painel)
+6. `20261207160000_remove_mfa.sql`: tira a exigência de MFA do admin (login só com e-mail e senha)
+7. `20261207170000_explicit_grants.sql`: privilégios explícitos por tabela (corrige o erro 403 em projetos sem GRANT automático)
 
 Com o Supabase CLI ou o MCP do Supabase conectado ao Claude Code, as mesmas migrações podem ser aplicadas por eles.
 
@@ -32,15 +35,11 @@ Com o Supabase CLI ou o MCP do Supabase conectado ao Claude Code, as mesmas migr
    select id, email from auth.users where email = 'EMAIL-DO-DONO';
    ```
 4. Entre em `/admin/login` com esse e-mail e senha.
-5. No primeiro acesso, o painel pede para cadastrar um app autenticador (Google Authenticator, Microsoft Authenticator…). Daí em diante, todo login pede o código de 6 dígitos.
 
 ## 4. Segurança (Fase 5)
 
-### MFA obrigatório
-A migração 4 faz o banco só liberar dados para admin com **sessão aal2** (senha + código do app). Sem o código, mesmo com a senha certa, o admin não lê nem altera nada.
-
-- **Authentication → Sign In / Providers → Multi-Factor**: confirme que **TOTP (App Authenticator)** está habilitado (vem ligado por padrão).
-- **Perdeu o celular?** Em **Authentication → Users**, abra o usuário e remova o fator TOTP. No próximo login, o painel pede para cadastrar um novo.
+### Sem MFA
+O painel entra só com e-mail e senha (decisão do dono). A migração `20261207160000_remove_mfa.sql` tira a exigência de segundo fator que a migração 4 tinha colocado. Por isso, use uma senha forte e mantenha o cadastro fechado.
 
 ### Configurações de Auth recomendadas
 - **Sign In / Providers → Email**: "Allow new users to sign up" **desligado**; senha com no mínimo 12 caracteres.
@@ -67,7 +66,7 @@ Pedidos de "sair da lista" ou "excluir meus dados" feitos em `/privacidade` apar
 
 `npm run test:db` sobe um Postgres descartável no Docker, aplica as migrações sobre um stub do Supabase (`tests/00_stub_supabase.sql`) e roda `tests/rls_test.sql`:
 
-- o que o público, um usuário logado sem permissão, o admin **sem MFA** e o admin com MFA conseguem ver e fazer;
+- o que o público, um usuário logado sem permissão, o admin (com ou sem MFA) conseguem ver e fazer;
 - as regras dos dados: telefone em E.164 e único, nota de 1 a 5, mensagem de até 500 caracteres, aceite com data e versão, `settings` com uma única linha.
 
 O stub não é o Supabase de verdade. Depois de aplicar as migrações no projeto real, confira também o Security Advisor.

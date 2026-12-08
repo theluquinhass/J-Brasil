@@ -22,6 +22,13 @@ export function normalizeBrMobile(input: string): string | null {
   return phone.number
 }
 
+/** Qualquer telefone brasileiro válido (fixo ou celular) → E.164. Usado nos telefones do posto. */
+export function normalizeBrPhone(input: string): string | null {
+  const phone = parsePhoneNumberFromString(input, 'BR')
+  if (!phone || phone.country !== 'BR' || !phone.isValid()) return null
+  return phone.number
+}
+
 // Máscara sem dependências, em módulo próprio para não levar Zod à página inicial.
 export { formatBrPhoneInput } from './phone'
 
@@ -36,7 +43,6 @@ export const feedbackRequestSchema = z.object({
   attendantId: z.uuid('Escolha o frentista.'),
   rating: z.number().int().min(1, 'Escolha de 1 a 5 estrelas.').max(5, 'Escolha de 1 a 5 estrelas.'),
   message: z.string().trim().max(MESSAGE_MAX, `Use no máximo ${MESSAGE_MAX} caracteres.`).default(''),
-  turnstileToken: z.string().min(1, 'Confirme que você não é um robô.').max(2048),
 })
 
 export type FeedbackRequest = z.input<typeof feedbackRequestSchema>
@@ -45,7 +51,6 @@ export type ValidFeedback = z.output<typeof feedbackRequestSchema>
 /** Códigos de erro que a função devolve no corpo { error }. */
 export type FeedbackErrorCode =
   | 'invalid'
-  | 'captcha'
   | 'attendant_unavailable'
   | 'rate_limited'
   | 'method_not_allowed'

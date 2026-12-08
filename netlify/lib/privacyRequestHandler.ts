@@ -8,7 +8,6 @@ import {
 export type PrivacySubmitResult = { ok: true } | { ok: false; error: 'rate_limited_phone' | 'rate_limited_ip' }
 
 export type PrivacyRequestDeps = {
-  verifyTurnstile: (token: string, ip: string | null) => Promise<boolean>
   submit: (input: { request: ValidPrivacyRequest; ipHash: string | null }) => Promise<PrivacySubmitResult>
   hashIp: (ip: string) => string
   log?: (message: string, error?: unknown) => void
@@ -23,7 +22,7 @@ function json(status: number, body: PrivacyRequestResponse): Response {
   })
 }
 
-/** Recebe o pedido do titular: valida, confere o Turnstile, aplica limites e grava. */
+/** Recebe o pedido do titular: valida, aplica os limites por telefone e por IP e grava. */
 export function createPrivacyRequestHandler(deps: PrivacyRequestDeps) {
   const log = deps.log ?? ((m, e) => console.error(m, e))
 
@@ -53,7 +52,6 @@ export function createPrivacyRequestHandler(deps: PrivacyRequestDeps) {
     }
 
     try {
-      if (!(await deps.verifyTurnstile(parsed.data.turnstileToken, ip))) return json(403, { ok: false, error: 'captcha' })
       const result = await deps.submit({ request: parsed.data, ipHash: ip ? deps.hashIp(ip) : null })
       return result.ok ? json(200, { ok: true }) : json(429, { ok: false, error: 'rate_limited' })
     } catch (error) {

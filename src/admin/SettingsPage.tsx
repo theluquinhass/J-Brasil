@@ -3,7 +3,8 @@ import type { OpeningHours, Weekday } from '../data/settings'
 import { useReloadSettings } from '../lib/settings-context'
 import { fromSettingsRow, openingHoursToJson } from '../lib/stationSettings'
 import { supabase } from '../lib/supabase'
-import { formatBrPhoneInput, normalizeBrMobile } from '../shared/feedback'
+import { formatBrPhoneInput, normalizeBrMobile, normalizeBrPhone } from '../shared/feedback'
+import { formatBrPhone } from '../shared/phone'
 import { btnGhost, btnPrimary, inputClass } from './format'
 import { Card, ErrorBox, PageHeader } from './ui'
 
@@ -28,6 +29,7 @@ type Form = {
   fuels: string
   services: string
   privacyEmail: string
+  phones: string
 }
 
 const emptyWeek = (): Record<Weekday, DayForm> =>
@@ -55,6 +57,7 @@ function toForm(row: Parameters<typeof fromSettingsRow>[0]): Form {
     fuels: s.fuels.join('\n'),
     services: s.services.join('\n'),
     privacyEmail: s.privacyEmail ?? '',
+    phones: s.phones.map(formatBrPhone).join('\n'),
   }
 }
 
@@ -110,6 +113,10 @@ export default function SettingsPage() {
     if (!form.address.trim()) errs.address = 'Informe o endereço.'
     const whatsappE164 = form.whatsapp.trim() ? normalizeBrMobile(form.whatsapp) : null
     if (form.whatsapp.trim() && !whatsappE164) errs.whatsapp = 'Informe um celular válido com DDD.'
+    const phoneLines = lines(form.phones)
+    const phonesE164 = phoneLines.map(normalizeBrPhone)
+    if (phonesE164.some((p) => p === null)) errs.phones = 'Confira os telefones: um por linha, com DDD.'
+    if (phoneLines.length > 4) errs.phones = 'Informe no máximo 4 telefones.'
     const email = form.privacyEmail.trim()
     if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) errs.privacyEmail = 'Informe um e-mail válido.'
     if (form.hoursMode === 'week' && !DAYS.some(({ day }) => form.week[day].open))
@@ -129,6 +136,7 @@ export default function SettingsPage() {
         fuels: lines(form.fuels),
         services: lines(form.services),
         privacy_email: form.privacyEmail.trim() || null,
+        phones: phonesE164 as string[],
       })
       .eq('id', 1)
     setSaving(false)
@@ -175,6 +183,18 @@ export default function SettingsPage() {
               Número do celular com WhatsApp Business. Vazio esconde o botão de WhatsApp e o cartão de contato.
             </span>
             {fieldError('whatsapp')}
+          </label>
+          <label className="block text-sm font-semibold">
+            Outros números do posto (um por linha)
+            <textarea
+              className={`mt-1 ${inputClass}`}
+              rows={2}
+              value={form.phones}
+              placeholder="(84) 99622-0471"
+              onChange={(e) => update({ phones: e.target.value })}
+            />
+            <span className="mt-1 block text-xs font-normal text-neutral-500">Aparecem no site e abrem direto a conversa no WhatsApp.</span>
+            {fieldError('phones')}
           </label>
           <label className="block text-sm font-semibold">
             E-mail para assuntos de privacidade (LGPD)

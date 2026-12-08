@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { CONSENT_TEXT, CONSENT_TEXT_VERSION } from '../../src/shared/feedback'
 import { createPrivacyRequestHandler, type PrivacyRequestDeps } from './privacyRequestHandler'
 
-const body = { name: 'Maria', phone: '(84) 99123-4567', kind: 'delete', message: ' apaguem ', turnstileToken: 'tok' }
+const body = { name: 'Maria', phone: '(84) 99123-4567', kind: 'delete', message: ' apaguem ' }
 
 const post = (payload: unknown) =>
   new Request('https://posto.test/api/privacy-request', {
@@ -13,7 +13,6 @@ const post = (payload: unknown) =>
 
 function setup(overrides: Partial<PrivacyRequestDeps> = {}) {
   const deps: PrivacyRequestDeps = {
-    verifyTurnstile: vi.fn(async () => true),
     submit: vi.fn(async () => ({ ok: true as const })),
     hashIp: (ip) => `hash(${ip})`,
     log: vi.fn(),
@@ -39,12 +38,6 @@ describe('createPrivacyRequestHandler', () => {
     expect(res.status).toBe(400)
     const data = await res.json()
     expect(Object.keys(data.fields).sort()).toEqual(['kind', 'phone'])
-    expect(deps.verifyTurnstile).not.toHaveBeenCalled()
-  })
-
-  it('Turnstile reprovado → 403', async () => {
-    const { deps, handle } = setup({ verifyTurnstile: vi.fn(async () => false) })
-    expect((await handle(post(body), null)).status).toBe(403)
     expect(deps.submit).not.toHaveBeenCalled()
   })
 

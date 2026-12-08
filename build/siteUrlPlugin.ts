@@ -25,7 +25,9 @@ export function sitemapXml(site: URL): string {
 /** Acrescenta canonical, og:url e a url no JSON-LD do index.html. */
 export function injectSiteUrl(html: string, site: URL): string {
   const home = site.toString()
-  const withMeta = html.replace(
+  // og:image precisa de URL absoluta (WhatsApp/Facebook não aceitam caminho relativo).
+  const absImages = html.replace(/(<meta property="og:image" content=")(\/[^"]*)(")/, (_m, a: string, path: string, b: string) => a + new URL(path, site).toString() + b)
+  const withMeta = absImages.replace(
     '</head>',
     `    <link rel="canonical" href="${home}" />\n    <meta property="og:url" content="${home}" />\n  </head>`,
   )
@@ -34,6 +36,7 @@ export function injectSiteUrl(html: string, site: URL): string {
     (_m, open: string, json: string, close: string) => {
       const data = JSON.parse(json) as Record<string, unknown>
       data.url = home
+      if (typeof data.image === 'string') data.image = new URL(data.image, site).toString()
       return `${open}\n${JSON.stringify(data, null, 2)}\n    ${close}`
     },
   )

@@ -1,18 +1,15 @@
 import { useEffect } from 'react'
 import { Link, Outlet, useLocation } from 'react-router'
 import { useStationSettings } from '../lib/settings-context'
-
-export function Wordmark({ className = '' }: { className?: string }) {
-  return (
-    <span className={`font-display uppercase leading-none tracking-tight ${className}`}>
-      <span className="text-brand-yellow-400">J.</span> Brasil
-    </span>
-  )
-}
+import { whatsappNumbers, whatsappUrl } from '../data/settings'
+import { formatBrPhone } from '../shared/phone'
+import { StarIcon, WhatsAppIcon } from './Icons'
+import Logo from './Logo'
 
 export default function Layout() {
   const { pathname } = useLocation()
   const settings = useStationSettings()
+  const numbers = whatsappNumbers(settings.whatsappNumber, settings.phones)
   // Cada página nova abre no topo.
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -20,15 +17,16 @@ export default function Layout() {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="bg-brand-green-800 text-white">
-        <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-3">
-          <Link to="/" className="text-xl" aria-label={`${settings.stationName} — início`}>
-            <Wordmark />
+      <header className="sticky top-0 z-30 border-b border-white/10 bg-brand-green-900/95 text-white shadow-sm shadow-black/10 backdrop-blur-md">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-2.5">
+          <Link to="/" aria-label={`${settings.stationName} — início`} className="-ml-1 rounded-lg p-1">
+            <Logo className="h-9 sm:h-10" />
           </Link>
           <Link
             to="/avaliar"
-            className="rounded-full bg-brand-yellow-400 px-4 py-1.5 text-sm font-semibold text-brand-green-900 hover:bg-brand-yellow-300"
+            className="inline-flex items-center gap-1.5 rounded-full bg-brand-yellow-400 px-4 py-2 text-sm font-bold text-brand-green-950 shadow-sm transition hover:bg-brand-yellow-300"
           >
+            <StarIcon className="size-4" />
             Avaliar
           </Link>
         </div>
@@ -38,16 +36,40 @@ export default function Layout() {
         <Outlet />
       </div>
 
-      <footer className="border-t-4 border-brand-yellow-400 bg-brand-green-900 text-sm text-brand-green-100">
-        <div className="mx-auto max-w-3xl space-y-2 px-4 py-6">
-          <p className="font-semibold text-white">Auto {settings.stationName}</p>
-          <p>{settings.addressText}</p>
-          <p>CNPJ {settings.cnpj}</p>
-          <p>
-            <Link to="/privacidade" className="underline underline-offset-2 hover:text-white">
-              Política de privacidade
-            </Link>
-          </p>
+      <footer className="bg-brand-green-950 text-sm text-brand-green-100">
+        <div className="h-1 bg-gradient-to-r from-brand-yellow-400 via-brand-yellow-400 to-brand-green-700" aria-hidden="true" />
+        <div className="mx-auto grid max-w-5xl gap-8 px-4 py-10 sm:grid-cols-[1.2fr_1fr]">
+          <div>
+            <Logo className="h-12" />
+            <p className="mt-4 max-w-sm leading-relaxed text-brand-green-200">{settings.addressText}</p>
+          </div>
+          <div className="space-y-3">
+            {numbers.length > 0 && (
+              <ul className="space-y-1">
+                {numbers.map((n) => (
+                  <li key={n}>
+                    <a
+                      href={whatsappUrl(n, 'Olá! Vim pelo site do Posto J Brasil.')}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 font-semibold text-white hover:text-brand-yellow-300"
+                    >
+                      <WhatsAppIcon className="size-4 text-[#25D366]" />
+                      {formatBrPhone(n)}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <p className="text-brand-green-200">
+              {settings.legalName} · CNPJ {settings.cnpj}
+            </p>
+            <p>
+              <Link to="/privacidade" className="underline decoration-brand-green-600 underline-offset-4 hover:text-white">
+                Política de privacidade
+              </Link>
+            </p>
+          </div>
         </div>
       </footer>
     </div>

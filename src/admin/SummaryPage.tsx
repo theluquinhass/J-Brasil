@@ -12,6 +12,8 @@ type Data = {
   unread: number
   newContacts: number
   privacyPending: number
+  /** A contagem de pedidos de privacidade falhou; o resto do resumo continua visível. */
+  privacyError: boolean
 }
 
 async function load(days: number): Promise<Data> {
@@ -28,7 +30,7 @@ async function load(days: number): Promise<Data> {
       .is('opted_out_at', null),
     supabase.from('privacy_requests').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
   ])
-  const error = attendants.error ?? feedbacks.error ?? unread.error ?? newContacts.error ?? privacyPending.error
+  const error = attendants.error ?? feedbacks.error ?? unread.error ?? newContacts.error
   if (error) throw new Error('Não foi possível carregar o resumo.')
   return {
     attendants: attendants.data ?? [],
@@ -36,6 +38,7 @@ async function load(days: number): Promise<Data> {
     unread: unread.count ?? 0,
     newContacts: newContacts.count ?? 0,
     privacyPending: privacyPending.count ?? 0,
+    privacyError: Boolean(privacyPending.error),
   }
 }
 
@@ -112,6 +115,10 @@ export default function SummaryPage() {
 
       {error && <ErrorBox message={error} onRetry={refresh} />}
       {!data && !error && <p className="text-neutral-500">Carregando…</p>}
+
+      {data?.privacyError && (
+        <ErrorBox message="Não foi possível verificar os pedidos de privacidade. Confira em Contatos." onRetry={refresh} />
+      )}
 
       {data && data.privacyPending > 0 && (
         <Link to="/admin/contatos" className="block rounded-2xl bg-red-50 p-4 font-semibold text-red-800 ring-1 ring-red-200">

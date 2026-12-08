@@ -43,6 +43,7 @@ export function fromSettingsRow(row: SettingsRow): LiveSettings {
     fuels: stringList(row.fuels, base.fuels),
     services: stringList(row.services, base.services),
     privacyEmail: row.privacy_email?.trim() || null,
+    phones: stringList(row.phones ?? [], base.phones).filter((p) => /^\+[1-9]\d{7,14}$/.test(p)),
   }
 }
 

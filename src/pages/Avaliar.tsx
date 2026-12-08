@@ -2,7 +2,6 @@ import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import AttendantAvatar from '../components/AttendantAvatar'
 import { StarIcon, WhatsAppIcon } from '../components/Icons'
-import Turnstile from '../components/Turnstile'
 import type { AttendantRow } from '../lib/database.types'
 import { useStationSettings } from '../lib/settings-context'
 import type { LiveSettings } from '../lib/stationSettings'
@@ -20,7 +19,6 @@ import {
 type Attendant = Pick<AttendantRow, 'id' | 'display_name' | 'photo_path'>
 type Step = 'contact' | 'attendant' | 'rating' | 'done'
 
-const TURNSTILE_SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined
 const RATING_LABELS = ['Péssimo', 'Ruim', 'Regular', 'Bom', 'Ótimo']
 
 const inputClass =
@@ -29,7 +27,6 @@ const primaryButton =
   'w-full rounded-xl bg-brand-green-800 px-5 py-4 text-lg font-semibold text-white hover:bg-brand-green-900 disabled:opacity-50'
 
 const ERROR_MESSAGES: Record<string, string> = {
-  captcha: 'Não conseguimos confirmar que você não é um robô. Tente de novo.',
   attendant_unavailable: 'Esse frentista não está mais disponível. Escolha outro.',
   rate_limited: 'Recebemos várias avaliações deste número hoje. Tente de novo amanhã.',
   invalid: 'Confira os dados e tente de novo.',
@@ -97,9 +94,6 @@ export default function Avaliar() {
   const [attendantId, setAttendantId] = useState<string | null>(null)
   const [rating, setRating] = useState(0)
   const [message, setMessage] = useState('')
-  const [token, setToken] = useState<string | null>(null)
-  const [turnstileKey, setTurnstileKey] = useState(0)
-  const [turnstileFailed, setTurnstileFailed] = useState(false)
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const [submitError, setSubmitError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
@@ -108,7 +102,7 @@ export default function Avaliar() {
     window.scrollTo(0, 0)
   }, [step])
 
-  if (!supabase || !TURNSTILE_SITE_KEY) {
+  if (!supabase) {
     return (
       <Shell step="done">
         <h1 className="font-display text-3xl uppercase text-brand-green-800">Avaliar o atendimento</h1>
@@ -129,7 +123,7 @@ export default function Avaliar() {
   async function submitFeedback(e: FormEvent) {
     e.preventDefault()
     setSubmitError(null)
-    const payload = { name, phone, consent, attendantId, rating, message, turnstileToken: token ?? '' }
+    const payload = { name, phone, consent, attendantId, rating, message }
     const local = feedbackRequestSchema.safeParse(payload)
     if (!local.success) {
       const errors: Record<string, string> = {}
@@ -162,9 +156,6 @@ export default function Avaliar() {
       setSubmitError('Sem conexão. Confira a internet e tente de novo.')
     } finally {
       setSubmitting(false)
-      // O token do Turnstile vale para um envio só.
-      setToken(null)
-      setTurnstileKey((k) => k + 1)
     }
   }
 
@@ -319,23 +310,13 @@ export default function Avaliar() {
             </span>
           </label>
 
-          <Turnstile
-            key={turnstileKey}
-            siteKey={TURNSTILE_SITE_KEY}
-            onToken={setToken}
-            onError={() => setTurnstileFailed(true)}
-          />
-          {turnstileFailed && !token && (
-            <p className="text-sm text-neutral-600">Se a verificação não aparecer, confira a internet e recarregue a página.</p>
-          )}
-
           {submitError && (
             <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm font-semibold text-red-700">
               {submitError}
             </p>
           )}
 
-          <button type="submit" disabled={submitting || rating === 0 || !token} className={primaryButton}>
+          <button type="submit" disabled={submitting || rating === 0} className={primaryButton}>
             {submitting ? 'Enviando…' : 'Enviar avaliação'}
           </button>
         </form>

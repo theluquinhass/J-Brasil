@@ -8,13 +8,12 @@ Critério de pronto da Fase 6 (PLANO.md): **dez clientes reais avaliaram no pró
 - [ ] **Domínio** registrado (ex.: um `.com.br` no Registro.br) em nome do posto (CNPJ).
 - [ ] **Netlify**: site ligado ao repositório do GitHub; plano conferido em *Usage & billing* (créditos do Free).
 - [ ] **Supabase**: projeto criado na região *South America (São Paulo)*; plano Free ou Pro decidido (Free pausa após 7 dias sem uso).
-- [ ] **Cloudflare Turnstile**: widget criado com o domínio final (e o `*.netlify.app` para testes).
 
 ## 2. Banco (Supabase) — ver `supabase/README.md`
 
 - [ ] Migrações 1 a 4 aplicadas, em ordem.
 - [ ] Cadastro aberto **desligado**; usuário do dono criado e incluído em `admins`.
-- [ ] Dono entrou no painel e **cadastrou o app autenticador** (MFA).
+- [ ] Dono entrou no painel com e-mail e senha forte (12+ caracteres).
 - [ ] **Security Advisor** sem alertas de RLS (anotar o resultado no `supabase/README.md`).
 
 ## 3. Variáveis de ambiente no Netlify (*Site configuration → Environment variables*)
@@ -24,14 +23,12 @@ Critério de pronto da Fase 6 (PLANO.md): **dez clientes reais avaliaram no pró
 | `SITE_URL` | `https://` + domínio final |
 | `VITE_SUPABASE_URL` | Project URL do Supabase |
 | `VITE_SUPABASE_ANON_KEY` | chave anon/publishable |
-| `VITE_TURNSTILE_SITE_KEY` | chave do site do Turnstile |
 | `SUPABASE_URL` | Project URL do Supabase |
 | `SUPABASE_SERVICE_ROLE_KEY` | chave service_role (**secreta**) |
-| `TURNSTILE_SECRET_KEY` | segredo do Turnstile (**secreto**) |
 | `IP_HASH_SALT` | texto aleatório longo (`openssl rand -hex 32`) |
 | `FEEDBACK_LIMIT_PER_PHONE` / `FEEDBACK_LIMIT_PER_IP` | opcional (padrão 3 e 3; ver nota de CGNAT abaixo) |
 
-- [ ] Todas preenchidas; `SUPABASE_SERVICE_ROLE_KEY`, `TURNSTILE_SECRET_KEY` e `IP_HASH_SALT` marcadas como *secret*.
+- [ ] Todas preenchidas; `SUPABASE_SERVICE_ROLE_KEY` e `IP_HASH_SALT` marcadas como *secret*.
 - [ ] Novo deploy feito depois de preencher (as `VITE_*` entram no build).
 
 > **CGNAT:** muitas operadoras de celular colocam vários clientes atrás do mesmo IP. Se clientes reais forem barrados com "várias avaliações hoje", aumente `FEEDBACK_LIMIT_PER_IP` (ex.: 20).

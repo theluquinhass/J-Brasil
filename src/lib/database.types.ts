@@ -62,6 +62,7 @@ export type SettingsRow = {
   fuels: Json
   services: Json
   privacy_email: string | null
+  phones: Json
   updated_at: string
 }
 
@@ -148,6 +149,7 @@ export type Database = {
           fuels?: Json
           services?: Json
           privacy_email?: string | null
+          phones?: Json
         }
       >
       privacy_requests: Table<

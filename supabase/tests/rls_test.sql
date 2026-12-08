@@ -29,7 +29,7 @@ begin
 exception when insufficient_privilege then return true;
 end $$;
 
--- Passa a agir como um papel/usuário até o fim da transação. aal2 = já passou pelo MFA.
+-- Passa a agir como um papel/usuário até o fim da transação. (o MFA não é exigido; aal fica no JWT só para testar os dois casos)
 create function pg_temp.act_as(role_name text, sub text, aal text default 'aal2') returns void language plpgsql as $$
 begin
   perform set_config('request.jwt.claim.sub', coalesce(sub, ''), true);
@@ -50,7 +50,7 @@ select pg_temp.expect('anon não lê admins', pg_temp.denied('select * from publ
 select pg_temp.expect('anon não insere feedback', pg_temp.denied(
   $q$insert into public.feedbacks (customer_id, attendant_id, rating) values ('20000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000001',1)$q$));
 select pg_temp.expect('anon não cadastra frentista', pg_temp.denied($q$insert into public.attendants (display_name) values ('X')$q$));
-update public.settings set station_name = 'hackeado';
+select pg_temp.expect('anon não altera settings', pg_temp.denied($q$update public.settings set station_name = 'hackeado'$q$));
 select pg_temp.expect('anon não lista fotos', (select count(*) from storage.objects) = 0);
 select pg_temp.expect('anon não envia foto', pg_temp.denied(
   $q$insert into storage.objects (bucket_id, name) values ('attendant-photos', 'x.webp')$q$));
@@ -89,20 +89,14 @@ select pg_temp.expect('admin não envia para outro bucket', pg_temp.denied(
   $q$insert into storage.objects (bucket_id, name) values ('outro', 'x')$q$));
 rollback;
 
--- ---------------- admin sem MFA (aal1): só sabe que é admin, não acessa nada
+-- ---------------- admin com sessão comum (aal1, sem MFA): acessa normalmente
 begin;
 select pg_temp.act_as('authenticated', '00000000-0000-0000-0000-00000000000a', 'aal1');
-select pg_temp.expect('admin sem MFA vê a própria linha em admins', (select count(*) from public.admins) = 1);
-select pg_temp.expect('admin sem MFA não vê customers', (select count(*) from public.customers) = 0);
-select pg_temp.expect('admin sem MFA não vê feedbacks', (select count(*) from public.feedbacks) = 0);
-select pg_temp.expect('admin sem MFA vê só frentistas ativos', (select count(*) from public.attendants) = 1);
-select pg_temp.expect('admin sem MFA não vê pedidos de privacidade', (select count(*) from public.privacy_requests) = 0);
-select pg_temp.expect('admin sem MFA não cadastra frentista', pg_temp.denied($q$insert into public.attendants (display_name) values ('X')$q$));
-select pg_temp.expect('admin sem MFA não envia foto', pg_temp.denied(
-  $q$insert into storage.objects (bucket_id, name) values ('attendant-photos', 'x.webp')$q$));
-update public.settings set station_name = 'sem mfa';
+select pg_temp.expect('admin aal1 vê customers', (select count(*) from public.customers) > 0);
+select pg_temp.expect('admin aal1 vê feedbacks', (select count(*) from public.feedbacks) > 0);
+select pg_temp.expect('admin aal1 vê frentistas inativos', (select count(*) from public.attendants) > 1);
+select pg_temp.expect('is_admin() é verdadeiro sem MFA', private.is_admin());
 rollback;
-select pg_temp.expect('update de admin sem MFA em settings não teve efeito', (select station_name from public.settings) = 'Posto J Brasil');
 
 -- ---------------- Fase 5: pedidos de privacidade, textos de aceite, termo de imagem
 insert into public.privacy_requests (name, phone_e164, kind) values ('Maria', '+5584999990000', 'delete');
@@ -111,7 +105,7 @@ select pg_temp.act_as('anon', null);
 select pg_temp.expect('anon não lê pedidos de privacidade', pg_temp.denied('select * from public.privacy_requests'));
 select pg_temp.expect('anon não grava pedido direto na tabela', pg_temp.denied(
   $q$insert into public.privacy_requests (name, phone_e164, kind) values ('X', '+5584999990001', 'delete')$q$));
-select pg_temp.expect('anon não lê textos de aceite', (select count(*) from public.consent_texts) = 0);
+select pg_temp.expect('anon não lê textos de aceite', pg_temp.denied('select * from public.consent_texts'));
 rollback;
 begin;
 select pg_temp.act_as('authenticated', '00000000-0000-0000-0000-00000000000b');
@@ -160,7 +154,7 @@ begin
   begin
     delete from public.attendants where id = '10000000-0000-0000-0000-000000000001';
     raise exception 'FALHOU: apagou frentista com avaliações';
-  exception when restrict_violation then raise notice 'ok  frentista com avaliações não pode ser apagado';
+  exception when restrict_violation then raise notice 'ok  frentista com avaliações não pode ser apagado'; -- FK on delete restrict → 23001
   end;
   begin
     update public.attendants set photo_path = 'a/1.webp' where id = '10000000-0000-0000-0000-000000000001';

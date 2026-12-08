@@ -42,7 +42,7 @@ A stack é um site React com Vite, Supabase como banco e login, e Netlify na hos
 | --- | --- | --- |
 | Site | React com Vite, TypeScript, React Router e Tailwind CSS | Site estático simples: o Netlify entrega os arquivos prontos, sem servidor |
 | Banco de dados | Supabase (PostgreSQL) com RLS ativa | Clientes e feedbacks ficam fechados ao público; só o admin lê |
-| Login do admin | Supabase Auth, e-mail e senha, com MFA e lista de e-mails autorizados | Sem cadastro aberto; o painel lê o banco direto, com o login do admin |
+| Login do admin | Supabase Auth, e-mail e senha, com lista de e-mails autorizados | Sem cadastro aberto; o painel lê o banco direto, com o login do admin |
 | Gravação do feedback | Netlify Function em TypeScript, com Zod | Valida, confere o Turnstile, limita os envios e grava com a chave de servidor, que nunca vai para o navegador |
 | Fotos dos frentistas | Supabase Storage, imagens 400×400 em WebP | Carregam rápido na tela de escolha |
 | Antispam | Cloudflare Turnstile e limite de envios por telefone e por IP | Evita feedback falso e lista suja |
@@ -161,7 +161,7 @@ O cadastro público classifica o posto como microempresa. A [Resolução CD/ANPD
 
 ### Segurança
 
-- HTTPS pelo Netlify, RLS em todas as tabelas, chave service_role só na Netlify Function, MFA no login do admin, cópia semanal dos dados em CSV e nenhuma chave no repositório.
+- HTTPS pelo Netlify, RLS em todas as tabelas, chave service_role só na Netlify Function, cópia semanal dos dados em CSV e nenhuma chave no repositório.
 - Turnstile no formulário e limite de 3 avaliações por telefone e por IP a cada 24 horas.
 - Sem Google Analytics nem pixel de anúncio, para não precisar de banner de cookies. Métricas, se o dono quiser, vêm de uma ferramenta sem cookies.
 - Sugestão de prazo de guarda, a definir com o dono: revisar a lista de contatos uma vez por ano e apagar feedbacks com mais de 24 meses.
@@ -177,7 +177,7 @@ O site sai em sete fases curtas, cada uma terminando em algo que o dono consegue
 | 2. Banco e frentistas | Migrações, RLS, login do admin e cadastro de frentistas com foto | O dono entra no painel, cadastra um frentista e a foto aparece no site de teste |
 | 3. Feedback | /avaliar com nome e telefone, escolha por foto, estrelas e texto; Netlify Function que valida, confere o Turnstile, limita os envios e grava; tela de agradecimento com o contato do posto | Um feedback enviado aparece no banco; telefone inválido e envio repetido são barrados |
 | 4. Painel | Resumo, lista de feedbacks com filtros, contatos com exportação vCard e CSV, configurações | Três contatos de teste exportados entram na agenda do celular do posto e viram contatos no WhatsApp Business |
-| 5. LGPD e segurança | Textos finais de consentimento e privacidade, pedido de exclusão, termo de imagem dos frentistas, MFA do admin, backup, revisão das RLS | Um advogado ou contador revisou os textos; os alertas de segurança do Supabase estão zerados |
+| 5. LGPD e segurança | Textos finais de consentimento e privacidade, pedido de exclusão, termo de imagem dos frentistas, backup, revisão das RLS | Um advogado ou contador revisou os textos; os alertas de segurança do Supabase estão zerados |
 | 6. Lançamento | Domínio no ar, link no Google Meu Negócio, QR code nas bombas e no balcão, treino do dono | Dez clientes reais avaliaram no próprio celular sem ajuda |
 | 7. Depois | Preços do dia, relatório mensal por frentista, link do Canal do WhatsApp | Decidido pelo dono após um mês de uso |
 
@@ -220,7 +220,7 @@ Uma fase por vez, na ordem do PLANO.md. Antes de codar, liste os arquivos que va
 3. **Fase 2.** Crie as migrações do Supabase para attendants, customers, feedbacks, settings e admins, como na seção Modelo de dados do PLANO.md, com RLS ligada: leitura pública só de attendants ativos e settings, e acesso total só para quem está na tabela admins. Crie o login do /admin com Supabase Auth e o cadastro de frentistas, com upload de foto 400×400 em WebP feito pelo navegador do admin.
 4. **Fase 3.** Crie /avaliar em três passos: nome e telefone com a caixa opcional do WhatsApp, escolha do frentista pela foto, estrelas e texto. O formulário só chama a Netlify Function netlify/functions/feedback.ts, que valida com Zod, normaliza o telefone para E.164, confere o Turnstile, aplica o limite de 3 por telefone e por IP em 24 horas (IP no header x-nf-client-connection-ip) e grava com a chave service_role. Termine com a tela de agradecimento e o botão que baixa o vCard do posto.
 5. **Fase 4.** Crie o painel: resumo, lista de feedbacks com filtros por frentista, nota e período, e a tela Contatos com "Exportar novos" em vCard (nomes com prefixo JB) e CSV, gerados no navegador, só de quem aceitou, marcando exported_at depois da confirmação do dono. Inclua a tela de configurações.
-6. **Fase 5.** Revise a segurança: rode os alertas do Supabase, confira as RLS, ative o MFA do admin, adicione o pedido de exclusão de contato e o texto de consentimento versionado.
+6. **Fase 5.** Revise a segurança: rode os alertas do Supabase, confira as RLS, adicione o pedido de exclusão de contato e o texto de consentimento versionado.
 7. **Fase 6.** Gere o QR code do /avaliar em PNG e SVG para impressão e um checklist de lançamento.
 
 Se o Supabase estiver conectado ao Claude Code por MCP, ele aplica as migrações e consulta os alertas de segurança sem sair do terminal.

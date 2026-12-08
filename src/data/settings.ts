@@ -32,6 +32,8 @@ export type StationSettings = {
   openingHours: OpeningHours
   /** Somente dígitos com DDI, ex.: "5584999999999". `null` esconde o botão de WhatsApp. */
   whatsappNumber: string | null
+  /** Outros números do posto, em E.164 (ex.: "+5584996220471"). No site, todos abrem o WhatsApp. */
+  phones: string[]
   fuels: string[]
   services: string[]
   /** E-mail do canal de privacidade (LGPD). `null` = ainda não informado. */
@@ -53,8 +55,10 @@ export const settings: StationSettings = {
   timeZone: 'America/Fortaleza',
   // PENDENTE: horário de funcionamento não informado.
   openingHours: null,
-  // PENDENTE: número de WhatsApp do posto não informado.
-  whatsappNumber: null,
+  // WhatsApp do posto (número da placa/logo).
+  whatsappNumber: '5584996220471',
+  // Telefones da placa/logo do posto.
+  phones: ['+5584996220471'],
   // Fonte: projeto de identidade visual (Petrol Group). Confirmar etanol e aditivados.
   fuels: ['Gasolina', 'Diesel S500', 'Diesel S10'],
   // Fonte: atividades do CNPJ. Confirmar o que existe de fato.
@@ -69,6 +73,12 @@ export function formatAddress(a: StationSettings['address']): string {
 
 export function directionsUrl(address: string): string {
   return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(address)}`
+}
+
+/** Números que abrem o WhatsApp no site: o WhatsApp principal e os demais números, sem repetir. Só dígitos. */
+export function whatsappNumbers(whatsappNumber: string | null, phones: string[]): string[] {
+  const all = [whatsappNumber, ...phones].filter((n): n is string => Boolean(n)).map((n) => n.replace(/\D/g, ''))
+  return [...new Set(all)]
 }
 
 export function whatsappUrl(number: string, text?: string): string {

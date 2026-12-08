@@ -40,12 +40,16 @@ const target = new URL('/avaliar', site.origin).toString()
 const shortLabel = `${site.hostname.replace(/^www\./, '')}/avaliar`
 
 // Correção de erro "Q" (~25%): aguenta sujeira e desgaste nas bombas.
-const qrOptions = { errorCorrectionLevel: 'Q', margin: 4, color: { dark: '#003d1c', light: '#ffffff' } }
+const qrOptions = { errorCorrectionLevel: 'Q', margin: 4, color: { dark: '#003233', light: '#ffffff' } }
 
 mkdirSync(outDir, { recursive: true })
 const svg = await QRCode.toString(target, { ...qrOptions, type: 'svg' })
 writeFileSync(join(outDir, 'qr-avaliar.svg'), svg)
 await QRCode.toFile(join(outDir, 'qr-avaliar.png'), target, { ...qrOptions, width: 2000 })
+
+// Logo oficial (vetorial), a mesma do site.
+const logoSvg = readFileSync(join(root, 'public', 'brand', 'logo-jbrasil.svg')).toString('base64')
+const logoImg = (cls) => `<img class="${cls}" alt="Auto Posto J Brasil" src="data:image/svg+xml;base64,${logoSvg}">`
 
 const font = (pkg, file) => readFileSync(join(root, 'node_modules', pkg, 'files', file)).toString('base64')
 const archivo = font('@fontsource/archivo-black', 'archivo-black-latin-400-normal.woff2')
@@ -57,7 +61,8 @@ const baseCss = `
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .display { font-family: 'Archivo Black', sans-serif; text-transform: uppercase; line-height: 1; }
-  .y { color: #ffd400; }
+  .y { color: #ffed00; }
+  .petrol { background: linear-gradient(135deg, #004e4e 0%, #004041 45%, #003233 100%); }
   .qr svg { width: 100%; height: auto; display: block; }
 `
 
@@ -74,21 +79,20 @@ const placa = page({
   title: 'Placa balcão A5 — Avalie o atendimento',
   size: '148mm 210mm',
   css: `
-    .sheet { width: 148mm; height: 210mm; display: flex; flex-direction: column; font-family: 'Inter', sans-serif; color: #003d1c; overflow: hidden; }
-    .top { background: #005427; color: #fff; padding: 10mm 10mm 8mm; position: relative; overflow: hidden; }
-    .top::after { content: ''; position: absolute; right: -18mm; top: 0; width: 30mm; height: 100%; background: #ffd400; transform: skewX(-25deg); }
-    .brand { font-size: 13mm; position: relative; z-index: 1; }
-    .sub { font-size: 4.2mm; margin-top: 2mm; color: #d1f2de; position: relative; z-index: 1; letter-spacing: .3mm; }
+    .sheet { width: 148mm; height: 210mm; display: flex; flex-direction: column; font-family: 'Inter', sans-serif; color: #003233; overflow: hidden; }
+    .top { color: #fff; padding: 9mm 10mm 7mm; position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; }
+    .top::after { content: ''; position: absolute; right: -14mm; top: -14mm; width: 32mm; height: 32mm; border-radius: 50%; background: #ffed00; }
+    .logo-top { height: 27mm; position: relative; z-index: 1; }
     .main { flex: 1; padding: 8mm 10mm 6mm; display: flex; flex-direction: column; align-items: center; text-align: center; }
-    .stars { color: #f2c200; font-size: 9mm; letter-spacing: 1.5mm; }
+    .stars { color: #e6d300; font-size: 9mm; letter-spacing: 1.5mm; }
     h1 { font-size: 10.5mm; margin-top: 3mm; }
     .lead { font-size: 4.6mm; margin-top: 3mm; line-height: 1.35; }
-    .qr { width: 78mm; margin-top: 5mm; border: 1.2mm solid #005427; border-radius: 4mm; padding: 1mm; }
+    .qr { width: 78mm; margin-top: 5mm; border: 1.2mm solid #004041; border-radius: 4mm; padding: 1mm; }
     .url { font-weight: 700; font-size: 4.4mm; margin-top: 3mm; }
-    .foot { background: #ffd400; padding: 4mm 10mm; font-size: 3.6mm; text-align: center; line-height: 1.35; }
+    .foot { background: #ffed00; padding: 4mm 10mm; font-size: 3.6mm; text-align: center; line-height: 1.35; }
   `,
   body: `<div class="sheet">
-    <div class="top"><div class="brand display"><span class="y">J.</span> Brasil</div><div class="sub">AUTO POSTO · PARELHAS/RN</div></div>
+    <div class="top petrol">${logoImg('logo-top')}</div>
     <div class="main">
       <div class="stars">${stars}</div>
       <h1 class="display">Como foi o seu<br>atendimento?</h1>
@@ -104,19 +108,19 @@ const adesivo = page({
   title: 'Adesivo bomba 10×10 cm — Avalie o atendimento',
   size: '100mm 100mm',
   css: `
-    .sheet { width: 100mm; height: 100mm; background: #005427; color: #fff; display: flex; flex-direction: column; align-items: center; padding: 5mm; font-family: 'Inter', sans-serif; text-align: center; overflow: hidden; } /* cantos retos: a gráfica arredonda no corte */
+    .sheet { width: 100mm; height: 100mm; color: #fff; display: flex; flex-direction: column; align-items: center; padding: 5mm; font-family: 'Inter', sans-serif; text-align: center; overflow: hidden; } /* cantos retos: a gráfica arredonda no corte */
     h1 { font-size: 6.4mm; }
-    .stars { color: #ffd400; font-size: 5mm; letter-spacing: 1mm; margin-top: 1mm; }
+    .stars { color: #ffed00; font-size: 5mm; letter-spacing: 1mm; margin-top: 1mm; }
     .qr { width: 58mm; margin-top: 2.5mm; background: #fff; border-radius: 3mm; padding: .8mm; }
     .cta { font-weight: 700; font-size: 3.6mm; margin-top: 2.5mm; }
-    .brand { font-size: 4mm; margin-top: 1.5mm; }
+    .logo-bottom { height: 9mm; margin-top: 2mm; }
   `,
-  body: `<div class="sheet">
+  body: `<div class="sheet petrol">
     <h1 class="display">Avalie o atendimento</h1>
     <div class="stars">${stars}</div>
     <div class="qr">${svg}</div>
     <p class="cta">Aponte a câmera do celular</p>
-    <p class="brand display"><span class="y">J.</span> Brasil</p>
+    ${logoImg('logo-bottom')}
   </div>`,
 })
 

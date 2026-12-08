@@ -8,18 +8,18 @@ O plano completo está em [PLANO.md](PLANO.md) e as regras do projeto em [CLAUDE
 ```bash
 npm install
 cp .env.example .env   # preencha as chaves
-npm run dev            # só o site
+npm run dev            # site + /api/* (as Netlify Functions rodam dentro do Vite, com o .env)
 npx netlify dev        # site + /api/feedback (Netlify Function) em http://localhost:8888
 ```
 
 ## Avaliação (/avaliar)
 
-O formulário envia para `POST /api/feedback` (`netlify/functions/feedback.ts`), que valida, confere o Turnstile, aplica o limite de envios e grava pela função `submit_feedback` do banco. Para testar localmente, use `npx netlify dev` com as variáveis do `.env.example` (há chaves de teste do Turnstile que sempre passam).
+O formulário envia para `POST /api/feedback` (`netlify/functions/feedback.ts`), que valida, aplica o limite de envios por telefone e por IP e grava pela função `submit_feedback` do banco. Para testar localmente, use `npx netlify dev` com as variáveis do `.env.example`.
 
 ## LGPD e segurança
 
 - Política de privacidade e pedidos do titular em `/privacidade` (`POST /api/privacy-request`).
-- Painel com MFA obrigatório (o banco só libera dados para sessão com o segundo fator).
+- Painel com login por e-mail e senha, liberado só para quem está na tabela `admins`.
 - Cabeçalhos de segurança (CSP, HSTS etc.) no `netlify.toml`.
 - Modelo de termo de uso de imagem dos frentistas: [docs/termo-uso-imagem.md](docs/termo-uso-imagem.md).
 

@@ -2,27 +2,57 @@
 @import "@fontsource/archivo-black/latin-400.css";
 @import "@fontsource-variable/inter/index.css";
 
-/* Marca: verde, amarelo e branco (fachada do posto). */
+/*
+ * Marca (logo do Auto Posto J Brasil): verde-petróleo em degradê (#004e4e → #003233),
+ * amarelo do ponto (#ffed00) e letras prateadas. Os tokens mantêm o nome "brand-green"
+ * para não espalhar troca de classes; os valores são os da logo.
+ */
 @theme {
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Archivo Black", "Inter Variable", ui-sans-serif, sans-serif;
 
-  --color-brand-green-50: #ecfaf1;
-  --color-brand-green-100: #d1f2de;
-  --color-brand-green-600: #00873e;
-  --color-brand-green-700: #006b31;
-  --color-brand-green-800: #005427;
-  --color-brand-green-900: #003d1c;
+  --color-brand-green-50: #eef6f5;
+  --color-brand-green-100: #d4e9e6;
+  --color-brand-green-200: #a9d2cd;
+  --color-brand-green-600: #0b6461;
+  --color-brand-green-700: #004e4e;
+  --color-brand-green-800: #004041;
+  --color-brand-green-900: #003233;
+  --color-brand-green-950: #002526;
 
-  --color-brand-yellow-300: #ffe14d;
-  --color-brand-yellow-400: #ffd400;
-  --color-brand-yellow-500: #f2c200;
+  --color-brand-yellow-300: #fff36b;
+  --color-brand-yellow-400: #ffed00;
+  --color-brand-yellow-500: #e6d300;
+
+  --color-silver-100: #f4f4f4;
+  --color-silver-300: #cbcbcb;
+  --color-silver-500: #919191;
+}
+
+/* Fundo verde-petróleo da logo (canto claro em cima à esquerda). */
+@utility bg-petrol {
+  background-image: linear-gradient(135deg, #004e4e 0%, #004041 45%, #003233 100%);
+}
+
+/* Texto prateado, como as letras da logo. */
+@utility text-silver {
+  background-image: linear-gradient(180deg, #ffffff 0%, #ececec 50%, #b4b4b4 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 html {
   -webkit-tap-highlight-color: transparent;
+  scroll-behavior: smooth;
 }
 
 body {
   @apply bg-white font-sans text-neutral-900 antialiased;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }

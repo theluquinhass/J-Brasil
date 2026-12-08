@@ -36,6 +36,7 @@ describe('fromSettingsRow', () => {
     fuels: ['Gasolina', ' Etanol ', ''],
     services: 'quebrado',
     privacy_email: ' privacidade@posto.test ',
+    phones: ['+5584996220471', 'lixo', '+558434711234'],
     updated_at: '2026-12-07T00:00:00Z',
   }
 
@@ -48,6 +49,7 @@ describe('fromSettingsRow', () => {
     expect(s.cnpj).toBe('28.649.771/0001-23')
     expect(s.timeZone).toBe('America/Fortaleza')
     expect(s.privacyEmail).toBe('privacidade@posto.test')
+    expect(s.phones).toEqual(['+5584996220471', '+558434711234'])
   })
 
   it('lista inválida cai no padrão', () => {

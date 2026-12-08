@@ -6,7 +6,6 @@ import type { Database } from '../../src/lib/database.types'
 import {
   createFeedbackHandler,
   createIpHasher,
-  verifyTurnstileWithCloudflare,
   type SubmitResult,
 } from '../lib/feedbackHandler'
 
@@ -28,10 +27,8 @@ function getHandler() {
   const supabase = createClient<Database>(requireEnv('SUPABASE_URL'), requireEnv('SUPABASE_SERVICE_ROLE_KEY'), {
     auth: { persistSession: false, autoRefreshToken: false },
   })
-  const turnstileSecret = requireEnv('TURNSTILE_SECRET_KEY')
 
   handler = createFeedbackHandler({
-    verifyTurnstile: (token, ip) => verifyTurnstileWithCloudflare(turnstileSecret, token, ip),
     hashIp: createIpHasher(requireEnv('IP_HASH_SALT')),
     limitPerPhone: positiveInt('FEEDBACK_LIMIT_PER_PHONE', 3),
     limitPerIp: positiveInt('FEEDBACK_LIMIT_PER_IP', 3),

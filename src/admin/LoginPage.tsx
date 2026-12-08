@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Navigate, useLocation } from 'react-router'
-import { Wordmark } from '../components/Layout'
+import Logo from '../components/Logo'
 import { supabase } from '../lib/supabase'
 import { useAdminAuth } from './auth-context'
 
@@ -12,7 +12,7 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
-  if (auth.status === 'admin' || auth.status === 'not-admin' || auth.status === 'mfa-required') {
+  if (auth.status === 'admin' || auth.status === 'not-admin') {
     const from = (location.state as { from?: string } | null)?.from
     return <Navigate to={from?.startsWith('/admin') ? from : '/admin'} replace />
   }
@@ -28,11 +28,11 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-brand-green-800 px-4">
-      <form onSubmit={onSubmit} className="w-full max-w-sm space-y-4 rounded-2xl bg-white p-6 shadow-xl">
-        <div className="text-center">
-          <Wordmark className="text-3xl text-brand-green-800" />
-          <p className="mt-1 text-sm text-neutral-600">Painel administrativo</p>
+    <main className="bg-petrol flex min-h-dvh items-center justify-center px-4">
+      <form onSubmit={onSubmit} className="w-full max-w-sm space-y-4 overflow-hidden rounded-2xl bg-white p-6 pt-0 shadow-2xl shadow-black/30">
+        <div className="bg-petrol -mx-6 mb-6 flex flex-col items-center border-b-4 border-brand-yellow-400 px-6 pb-5 pt-6">
+          <Logo className="h-14" />
+          <p className="mt-3 text-xs font-bold uppercase tracking-[0.2em] text-brand-green-100">Painel administrativo</p>
         </div>
 
         {auth.status === 'unconfigured' && (

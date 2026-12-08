@@ -1,8 +1,7 @@
 import { Navigate, NavLink, Outlet, useLocation } from 'react-router'
-import { Wordmark } from '../components/Layout'
+import Logo from '../components/Logo'
 import { supabase } from '../lib/supabase'
 import { useAdminAuth } from './auth-context'
-import MfaPage from './MfaPage'
 
 function Centered({ children }: { children: React.ReactNode }) {
   return <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-4 px-4 text-center">{children}</main>
@@ -30,9 +29,6 @@ export default function AdminLayout() {
   }
   if (auth.status === 'signed-out') {
     return <Navigate to="/admin/login" replace state={{ from: location.pathname }} />
-  }
-  if (auth.status === 'mfa-required') {
-    return <MfaPage mode={auth.mode} />
   }
   if (auth.status === 'not-admin') {
     return (
@@ -62,10 +58,10 @@ export default function AdminLayout() {
 
   return (
     <div className="min-h-dvh bg-neutral-50">
-      <header className="bg-brand-green-800 text-white">
+      <header className="bg-petrol text-white">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-2 px-4 pt-3">
           <div className="flex items-baseline gap-2">
-            <Wordmark className="text-lg" />
+            <Logo className="h-8" />
             <span className="text-sm text-brand-green-100">Painel</span>
           </div>
           <button

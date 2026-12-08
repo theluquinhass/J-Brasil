@@ -2,7 +2,7 @@
 import type { Config, Context } from '@netlify/functions'
 import { createClient } from '@supabase/supabase-js'
 import type { Database } from '../../src/lib/database.types'
-import { createIpHasher, verifyTurnstileWithCloudflare } from '../lib/feedbackHandler'
+import { createIpHasher } from '../lib/feedbackHandler'
 import { createPrivacyRequestHandler, type PrivacySubmitResult } from '../lib/privacyRequestHandler'
 
 function requireEnv(name: string): string {
@@ -18,9 +18,7 @@ function getHandler() {
   const supabase = createClient<Database>(requireEnv('SUPABASE_URL'), requireEnv('SUPABASE_SERVICE_ROLE_KEY'), {
     auth: { persistSession: false, autoRefreshToken: false },
   })
-  const turnstileSecret = requireEnv('TURNSTILE_SECRET_KEY')
   handler = createPrivacyRequestHandler({
-    verifyTurnstile: (token, ip) => verifyTurnstileWithCloudflare(turnstileSecret, token, ip),
     hashIp: createIpHasher(requireEnv('IP_HASH_SALT')),
     submit: async ({ request, ipHash }) => {
       const { data, error } = await supabase.rpc('submit_privacy_request', {

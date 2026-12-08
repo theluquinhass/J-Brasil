@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { CONSENT_TEXT_VERSION } from '../../src/shared/feedback'
-import { createFeedbackHandler, createIpHasher, verifyTurnstileWithCloudflare, type FeedbackDeps } from './feedbackHandler'
+import { createFeedbackHandler, createIpHasher, type FeedbackDeps } from './feedbackHandler'
 
 const body = {
   name: 'Maria',
@@ -9,7 +9,6 @@ const body = {
   attendantId: '3f2a9c1e-5b7d-4e8a-9c21-7d4e5f6a8b90',
   rating: 5,
   message: 'Ótimo',
-  turnstileToken: 'tok',
 }
 
 function post(payload: unknown, init: RequestInit = {}) {
@@ -22,7 +21,6 @@ function post(payload: unknown, init: RequestInit = {}) {
 
 function setup(overrides: Partial<FeedbackDeps> = {}) {
   const deps: FeedbackDeps = {
-    verifyTurnstile: vi.fn(async () => true),
     submit: vi.fn(async () => ({ ok: true as const })),
     hashIp: (ip) => `hash(${ip})`,
     limitPerPhone: 3,
@@ -39,7 +37,6 @@ describe('createFeedbackHandler', () => {
     const res = await handle(post(body), '200.1.2.3')
     expect(res.status).toBe(200)
     expect(await res.json()).toEqual({ ok: true })
-    expect(deps.verifyTurnstile).toHaveBeenCalledWith('tok', '200.1.2.3')
     expect(deps.submit).toHaveBeenCalledWith({
       feedback: expect.objectContaining({ phone: '+5584991234567', consent: true, rating: 5 }),
       consentVersion: CONSENT_TEXT_VERSION,
@@ -74,21 +71,13 @@ describe('createFeedbackHandler', () => {
     expect(res.status).toBe(413)
   })
 
-  it('devolve o erro de cada campo inválido, sem chamar o Turnstile', async () => {
+  it('devolve o erro de cada campo inválido, sem gravar nada', async () => {
     const { deps, handle } = setup()
     const res = await handle(post({ ...body, phone: '123', rating: 9 }), null)
     expect(res.status).toBe(400)
     const data = await res.json()
     expect(data.error).toBe('invalid')
     expect(Object.keys(data.fields).sort()).toEqual(['phone', 'rating'])
-    expect(deps.verifyTurnstile).not.toHaveBeenCalled()
-  })
-
-  it('Turnstile reprovado → 403 e nada é gravado', async () => {
-    const { deps, handle } = setup({ verifyTurnstile: vi.fn(async () => false) })
-    const res = await handle(post(body), '200.1.2.3')
-    expect(res.status).toBe(403)
-    expect((await res.json()).error).toBe('captcha')
     expect(deps.submit).not.toHaveBeenCalled()
   })
 
@@ -120,23 +109,5 @@ describe('createIpHasher', () => {
     expect(a('200.1.2.3')).toBe(a('200.1.2.3'))
     expect(a('200.1.2.3')).not.toBe(b('200.1.2.3'))
     expect(a('200.1.2.3')).toMatch(/^[0-9a-f]{64}$/)
-  })
-})
-
-describe('verifyTurnstileWithCloudflare', () => {
-  it('envia segredo, token e IP e lê success', async () => {
-    const fetchMock = vi.fn(async () => Response.json({ success: true }))
-    expect(await verifyTurnstileWithCloudflare('segredo', 'tok', '200.1.2.3', fetchMock)).toBe(true)
-    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit]
-    expect(url).toBe('https://challenges.cloudflare.com/turnstile/v0/siteverify')
-    const sent = init.body as URLSearchParams
-    expect(sent.get('secret')).toBe('segredo')
-    expect(sent.get('response')).toBe('tok')
-    expect(sent.get('remoteip')).toBe('200.1.2.3')
-  })
-
-  it('falha do Cloudflare conta como reprovado', async () => {
-    expect(await verifyTurnstileWithCloudflare('s', 't', null, vi.fn(async () => Response.json({ success: false })))).toBe(false)
-    expect(await verifyTurnstileWithCloudflare('s', 't', null, vi.fn(async () => new Response('x', { status: 500 })))).toBe(false)
   })
 })

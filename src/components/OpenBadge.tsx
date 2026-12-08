@@ -17,12 +17,11 @@ export default function OpenBadge() {
 
   const isOpen = status.kind === 'open' || status.kind === 'always'
   return (
-    <p
-      className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-semibold ${
-        isOpen ? 'bg-white text-brand-green-800' : 'bg-neutral-900/70 text-white'
-      }`}
-    >
-      <span className={`size-2 rounded-full ${isOpen ? 'bg-brand-green-600' : 'bg-red-500'}`} aria-hidden="true" />
+    <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-sm font-semibold text-white ring-1 ring-white/20 backdrop-blur-sm">
+      <span className="relative flex size-2.5" aria-hidden="true">
+        {isOpen && <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-60 motion-reduce:hidden" />}
+        <span className={`relative inline-flex size-2.5 rounded-full ${isOpen ? 'bg-emerald-400' : 'bg-red-400'}`} />
+      </span>
       {text}
     </p>
   )

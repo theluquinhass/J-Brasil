@@ -1,9 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { formatBrPhoneInput, MESSAGE_MAX } from '../shared/feedback'
 import { PRIVACY_KINDS, privacyRequestSchema, type PrivacyKind, type PrivacyRequestResponse } from '../shared/privacy'
-import Turnstile from './Turnstile'
 
-const TURNSTILE_SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined
 const inputClass =
   'mt-1 w-full rounded-xl border border-neutral-300 bg-white px-4 py-3 focus:border-brand-green-600 focus:outline-none focus:ring-2 focus:ring-brand-green-600/30'
 
@@ -13,16 +11,11 @@ export default function PrivacyRequestForm() {
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
   const [message, setMessage] = useState('')
-  const [token, setToken] = useState<string | null>(null)
-  const [turnstileKey, setTurnstileKey] = useState(0)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [submitError, setSubmitError] = useState<string | null>(null)
   const [sending, setSending] = useState(false)
   const [sent, setSent] = useState(false)
 
-  if (!TURNSTILE_SITE_KEY) {
-    return <p className="text-neutral-700">O formulário está temporariamente indisponível. Use o contato acima.</p>
-  }
   if (sent) {
     return (
       <p role="status" className="rounded-xl bg-brand-green-50 p-4 font-semibold text-brand-green-900">
@@ -34,7 +27,7 @@ export default function PrivacyRequestForm() {
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
     setSubmitError(null)
-    const payload = { name, phone, kind, message, turnstileToken: token ?? '' }
+    const payload = { name, phone, kind, message }
     const local = privacyRequestSchema.safeParse(payload)
     if (!local.success) {
       const errs: Record<string, string> = {}
@@ -59,16 +52,12 @@ export default function PrivacyRequestForm() {
       setSubmitError(
         data.error === 'rate_limited'
           ? 'Já recebemos pedidos deste número hoje. Aguarde o retorno do posto.'
-          : data.error === 'captcha'
-            ? 'Não conseguimos confirmar que você não é um robô. Tente de novo.'
-            : 'Não foi possível enviar agora. Tente de novo em instantes.',
+          : 'Não foi possível enviar agora. Tente de novo em instantes.',
       )
     } catch {
       setSubmitError('Sem conexão. Confira a internet e tente de novo.')
     } finally {
       setSending(false)
-      setToken(null)
-      setTurnstileKey((k) => k + 1)
     }
   }
 
@@ -112,7 +101,6 @@ export default function PrivacyRequestForm() {
           className={`${inputClass} resize-none`}
         />
       </label>
-      <Turnstile key={turnstileKey} siteKey={TURNSTILE_SITE_KEY} onToken={setToken} />
       {submitError && (
         <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm font-semibold text-red-700">
           {submitError}
@@ -120,7 +108,7 @@ export default function PrivacyRequestForm() {
       )}
       <button
         type="submit"
-        disabled={sending || !token}
+        disabled={sending}
         className="w-full rounded-xl bg-brand-green-800 px-5 py-4 font-semibold text-white hover:bg-brand-green-900 disabled:opacity-50"
       >
         {sending ? 'Enviando…' : 'Enviar pedido'}

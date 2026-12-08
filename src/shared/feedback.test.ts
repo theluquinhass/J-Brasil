@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { feedbackRequestSchema, formatBrPhoneInput, normalizeBrMobile } from './feedback'
+import { feedbackRequestSchema, formatBrPhoneInput, normalizeBrMobile, normalizeBrPhone } from './feedback'
+import { formatBrPhone } from './phone'
 
 describe('normalizeBrMobile', () => {
   it.each([
@@ -20,6 +21,19 @@ describe('normalizeBrMobile', () => {
     ['vazio', ''],
   ])('recusa %s', (_label, input) => {
     expect(normalizeBrMobile(input)).toBeNull()
+  })
+})
+
+describe('telefones do posto', () => {
+  it('normaliza fixo e celular; recusa inválido', () => {
+    expect(normalizeBrPhone('(84) 3471-1234')).toBe('+558434711234')
+    expect(normalizeBrPhone('(84) 99622-0471')).toBe('+5584996220471')
+    expect(normalizeBrPhone('123')).toBeNull()
+  })
+  it('formata para exibir', () => {
+    expect(formatBrPhone('+5584996220471')).toBe('(84) 99622-0471')
+    expect(formatBrPhone('5584996220471')).toBe('(84) 99622-0471')
+    expect(formatBrPhone('+558434711234')).toBe('(84) 3471-1234')
   })
 })
 
@@ -46,7 +60,6 @@ describe('feedbackRequestSchema', () => {
     attendantId: '3f2a9c1e-5b7d-4e8a-9c21-7d4e5f6a8b90',
     rating: 4,
     message: ' Bom atendimento ',
-    turnstileToken: 'tok',
   }
 
   it('normaliza nome, telefone e mensagem', () => {
@@ -66,7 +79,6 @@ describe('feedbackRequestSchema', () => {
     ['nome com 1 letra', { name: 'A' }],
     ['telefone fixo', { phone: '(84) 3471-1234' }],
     ['frentista sem id válido', { attendantId: 'abc' }],
-    ['sem token do Turnstile', { turnstileToken: '' }],
     ['aceite que não é booleano', { consent: 'sim' }],
   ])('recusa %s', (_label, patch) => {
     expect(feedbackRequestSchema.safeParse({ ...valid, ...patch }).success).toBe(false)
