@@ -1,5 +1,5 @@
 // POST /api/privacy-request — pedido do titular (sair da lista ou excluir dados). Fase 5.
-import type { Config, Context } from '@netlify/functions'
+import type { Context } from '@netlify/functions'
 import { createClient } from '@supabase/supabase-js'
 import type { Database } from '../../src/lib/database.types'
 import { createIpHasher } from '../lib/feedbackHandler'
@@ -45,7 +45,4 @@ export default async (req: Request, context: Context) => {
   }
 }
 
-export const config: Config = {
-  path: '/api/privacy-request',
-  method: 'POST',
-}
+// Endereço: /.netlify/functions/privacy-request. O site chama /api/privacy-request, que o public/_redirects encaminha para cá.

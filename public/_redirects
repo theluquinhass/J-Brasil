@@ -1,1 +1,7 @@
+# API: as Netlify Functions ficam no endereço padrão; estas regras vêm ANTES do fallback do site
+# e são forçadas (!) para a regra /* nunca engolir as chamadas da API.
+/api/feedback          /.netlify/functions/feedback          200!
+/api/privacy-request   /.netlify/functions/privacy-request   200!
+
+# Site (React Router): toda outra rota abre o index.html.
 /*  /index.html  200

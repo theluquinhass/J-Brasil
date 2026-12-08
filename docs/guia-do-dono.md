@@ -5,8 +5,7 @@ O painel fica em **seu-dominio/admin**. Funciona no celular e no computador.
 ## Entrar
 
 1. Digite seu e-mail e senha.
-2. Abra o app autenticador no celular (Google Authenticator ou similar) e digite o **código de 6 dígitos** que aparece para “Painel J Brasil”. O código muda a cada 30 segundos.
-3. Perdeu ou trocou de celular? Fale com o responsável técnico: ele libera um cadastro novo do app.
+2. Esqueceu a senha? Fale com o responsável técnico: ele cria uma nova no Supabase.
 
 ## Todo dia (2 minutos)
 
@@ -52,4 +51,4 @@ Em **Configurações**, altere e toque em **Salvar**. O site muda na hora.
 
 - As notas e comentários são **só para uso interno**: não aparecem no site.
 - Nunca adicione no WhatsApp quem **não** marcou que quer receber novidades.
-- Não compartilhe a senha do painel nem o celular com o app autenticador.
+- Não compartilhe a senha do painel. Use uma senha longa, só para este painel.

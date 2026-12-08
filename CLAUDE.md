@@ -15,7 +15,7 @@ TypeScript fica em ~6.0 enquanto o typescript-eslint não aceitar o TypeScript 7
 - Feedbacks e contatos nunca aparecem em páginas públicas.
 - Sem analytics com cookies.
 - Segredos só nas variáveis de ambiente do Netlify e no .env local, nunca no repositório.
-- Manter public/_redirects com a linha: /* /index.html 200
+- Manter public/_redirects: primeiro as regras /api/* → /.netlify/functions/* (com 200!), por último /* /index.html 200. As functions não usam config.path.
 - Admin entra só com e-mail e senha (sem MFA, decisão do dono). private.is_admin() confere apenas a tabela admins.
 - Texto da caixa de aceite: mudou CONSENT_TEXT? Crie nova versão (CONSENT_TEXT_VERSION) e insira em consent_texts numa migração nova; nunca edite uma versão já usada.
 - Foto de frentista só com termo de uso de imagem (attendants.image_consent_at).

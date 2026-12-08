@@ -1,6 +1,6 @@
 // POST /api/feedback — única porta de gravação do feedback (Fase 3).
 // A chave service_role vive só aqui, nas variáveis de ambiente do Netlify.
-import type { Config, Context } from '@netlify/functions'
+import type { Context } from '@netlify/functions'
 import { createClient } from '@supabase/supabase-js'
 import type { Database } from '../../src/lib/database.types'
 import {
@@ -63,7 +63,4 @@ export default async (req: Request, context: Context) => {
   }
 }
 
-export const config: Config = {
-  path: '/api/feedback',
-  method: 'POST',
-}
+// Endereço: /.netlify/functions/feedback. O site chama /api/feedback, que o public/_redirects encaminha para cá.

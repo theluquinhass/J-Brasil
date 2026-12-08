@@ -79,8 +79,8 @@ Critério de pronto da Fase 6 (PLANO.md): **dez clientes reais avaliaram no pró
 
 ## 10. Treino do dono
 
-- [ ] Dono leu o `docs/guia-do-dono.md` e fez sozinho: entrar com o código, ler feedbacks, exportar contatos, cadastrar frentista, atender um pedido de privacidade.
-- [ ] Dono sabe a quem recorrer se perder o celular do app autenticador.
+- [ ] Dono leu o `docs/guia-do-dono.md` e fez sozinho: entrar com e-mail e senha, ler feedbacks, exportar contatos, cadastrar frentista, atender um pedido de privacidade.
+- [ ] Dono sabe a quem recorrer se esquecer a senha do painel.
 
 ## Depois do lançamento
 
