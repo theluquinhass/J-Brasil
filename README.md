@@ -27,7 +27,7 @@ O formulário envia para `POST /api/feedback` (`netlify/functions/feedback.ts`),
 
 - Checklist completo: [docs/checklist-lancamento.md](docs/checklist-lancamento.md).
 - Guia do dono (uso diário do painel): [docs/guia-do-dono.md](docs/guia-do-dono.md).
-- QR codes e peças para impressão: `npm run qrcodes -- https://SEU-DOMINIO.com.br` (gera `impressao/` com SVG, PNG e PDFs da placa A5 e do adesivo 10×10 cm).
+- QR codes e peças para impressão: `npm run qrcodes -- https://SEU-SITE.netlify.app https://SEU-DOMINIO.com.br` (aceita um ou mais links; gera `impressao/<endereço>/` com SVG, PNG e PDFs da placa A5 e do adesivo 10×10 cm).
 - Defina `SITE_URL` no Netlify: o build gera canonical, `og:url`, url no JSON-LD, `sitemap.xml` e `robots.txt`.
 
 ## Supabase
@@ -40,6 +40,6 @@ Como criar o projeto, aplicar as migrações e criar o admin: [supabase/README.m
 - `npm run build` — checagem de tipos + build de produção em `dist/`
 - `npm run lint` — ESLint
 - `npm test` — testes unitários (Vitest)
-- `npm run qrcodes -- <url>` — QR codes e peças de impressão de /avaliar
+- `npm run qrcodes -- <url> [<url>...]` — QR codes e peças de impressão de /avaliar
 - `npm run test:db` — testes de RLS das migrações num Postgres descartável (precisa de Docker)
 - `npm run preview` — serve o build localmente

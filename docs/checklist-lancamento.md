@@ -66,7 +66,7 @@ Critério de pronto da Fase 6 (PLANO.md): **dez clientes reais avaliaram no pró
 
 ## 8. Material impresso
 
-- [ ] Gerar com o domínio final: `npm run qrcodes -- https://SEU-DOMINIO.com.br` → pasta `impressao/`.
+- [ ] Gerar os QR codes: `npm run qrcodes -- https://SEU-SITE.netlify.app` (e o domínio próprio, se houver) → pasta `impressao/<endereço>/`.
 - [ ] Ler o QR com 2 ou 3 celulares diferentes antes de mandar para a gráfica.
 - [ ] Gráfica: **placa A5** (balcão e loja) e **adesivos 10×10 cm** (um por bomba), em material resistente a sol e água (vinil laminado).
 - [ ] Adesivos colados na altura dos olhos, longe de onde o frentista apoia a mão.

@@ -5,6 +5,7 @@ import { createClient } from '@supabase/supabase-js'
 import type { Database } from '../../src/lib/database.types'
 import {
   createFeedbackHandler,
+  assertServiceRoleKey,
   createIpHasher,
   type SubmitResult,
 } from '../lib/feedbackHandler'
@@ -24,7 +25,9 @@ let handler: ReturnType<typeof createFeedbackHandler> | null = null
 
 function getHandler() {
   if (handler) return handler
-  const supabase = createClient<Database>(requireEnv('SUPABASE_URL'), requireEnv('SUPABASE_SERVICE_ROLE_KEY'), {
+  const serviceRoleKey = requireEnv('SUPABASE_SERVICE_ROLE_KEY')
+  assertServiceRoleKey(serviceRoleKey)
+  const supabase = createClient<Database>(requireEnv('SUPABASE_URL'), serviceRoleKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   })
 

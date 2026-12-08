@@ -2,7 +2,7 @@
 import type { Context } from '@netlify/functions'
 import { createClient } from '@supabase/supabase-js'
 import type { Database } from '../../src/lib/database.types'
-import { createIpHasher } from '../lib/feedbackHandler'
+import { assertServiceRoleKey, createIpHasher } from '../lib/feedbackHandler'
 import { createPrivacyRequestHandler, type PrivacySubmitResult } from '../lib/privacyRequestHandler'
 
 function requireEnv(name: string): string {
@@ -15,7 +15,9 @@ let handler: ReturnType<typeof createPrivacyRequestHandler> | null = null
 
 function getHandler() {
   if (handler) return handler
-  const supabase = createClient<Database>(requireEnv('SUPABASE_URL'), requireEnv('SUPABASE_SERVICE_ROLE_KEY'), {
+  const serviceRoleKey = requireEnv('SUPABASE_SERVICE_ROLE_KEY')
+  assertServiceRoleKey(serviceRoleKey)
+  const supabase = createClient<Database>(requireEnv('SUPABASE_URL'), serviceRoleKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   })
   handler = createPrivacyRequestHandler({

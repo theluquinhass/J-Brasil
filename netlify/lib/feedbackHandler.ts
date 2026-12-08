@@ -38,6 +38,27 @@ function json(status: number, body: FeedbackResponse): Response {
 const fail = (status: number, error: FeedbackErrorCode, fields?: Record<string, string>) =>
   json(status, { ok: false, error, ...(fields ? { fields } : {}) })
 
+/**
+ * Confere se SUPABASE_SERVICE_ROLE_KEY é mesmo a chave SECRETA. Com a chave pública
+ * (sb_publishable_… ou JWT com role "anon"), o banco nega a gravação e o formulário dá erro 500.
+ */
+export function assertServiceRoleKey(key: string): void {
+  let role: string | null = null
+  if (key.startsWith('sb_publishable_')) role = 'anon'
+  else if (key.split('.').length === 3) {
+    try {
+      role = (JSON.parse(Buffer.from(key.split('.')[1], 'base64url').toString()) as { role?: string }).role ?? null
+    } catch {
+      role = null
+    }
+  }
+  if (role === 'anon' || role === 'authenticated') {
+    throw new Error(
+      'SUPABASE_SERVICE_ROLE_KEY contém a chave PÚBLICA do Supabase. Use a chave secreta (sb_secret_… ou a service_role) em Project Settings → API Keys.',
+    )
+  }
+}
+
 /** HMAC-SHA256 do IP com sal secreto: permite limitar envios sem guardar o IP. */
 export function createIpHasher(salt: string) {
   return (ip: string) => createHmac('sha256', salt).update(ip).digest('hex')

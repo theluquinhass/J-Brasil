@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { CONSENT_TEXT_VERSION } from '../../src/shared/feedback'
-import { createFeedbackHandler, createIpHasher, type FeedbackDeps } from './feedbackHandler'
+import { assertServiceRoleKey, createFeedbackHandler, createIpHasher, type FeedbackDeps } from './feedbackHandler'
 
 const body = {
   name: 'Maria',
@@ -109,5 +109,17 @@ describe('createIpHasher', () => {
     expect(a('200.1.2.3')).toBe(a('200.1.2.3'))
     expect(a('200.1.2.3')).not.toBe(b('200.1.2.3'))
     expect(a('200.1.2.3')).toMatch(/^[0-9a-f]{64}$/)
+  })
+})
+
+describe('assertServiceRoleKey', () => {
+  const jwt = (role: string) => `x.${Buffer.from(JSON.stringify({ role })).toString('base64url')}.y`
+  it('recusa a chave pública no lugar da secreta', () => {
+    expect(() => assertServiceRoleKey('sb_publishable_abc')).toThrow(/chave PÚBLICA/)
+    expect(() => assertServiceRoleKey(jwt('anon'))).toThrow(/chave PÚBLICA/)
+  })
+  it('aceita a chave secreta', () => {
+    expect(() => assertServiceRoleKey('sb_secret_abc')).not.toThrow()
+    expect(() => assertServiceRoleKey(jwt('service_role'))).not.toThrow()
   })
 })
